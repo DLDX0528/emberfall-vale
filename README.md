@@ -32,6 +32,11 @@ every sprite is drawn in code and every sound is synthesized live.
   moonpetals, thorn-sprite combat, wading shallows, a day/night cycle
   with a working clocktower clock, butterflies, chimney smoke and
   synthesized music.
+- A lived-in vale: wheat and vegetable fields by the village and mill,
+  snow-capped peaks walling the north, cacti and combed dunes in the
+  Shimmering Sands, a grazing sheep flock, ducks drifting Lake Lumen,
+  foam scallops on the shore and ember motes spiralling off the shrine
+  crystal.
 - Navigation that reads at a glance: minimap and full map show the whole
   courier route (village → windmill → bridge → lighthouse → shrine →
   home) under the bright current leg, a compass rose, painted forests,
