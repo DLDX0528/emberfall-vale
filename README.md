@@ -26,9 +26,17 @@ every sprite is drawn in code and every sound is synthesized live.
 - A six-quest chain: gather ember seeds, deliver them by trike, cross
   the bridge, light the lighthouse, clear the shrine, bring the ember
   home for the Festival of Embers (fireworks included).
-- Six named villagers with dialogue, a hidden set of 12 moonpetals,
-  thorn-sprite combat, wading shallows, a day/night cycle with a working
-  clocktower clock, butterflies, chimney smoke and synthesized music.
+- Six named villagers with dialogue and name tags, wooden way-signs at
+  every landmark, festival lanterns that bloom at dusk, drifting cloud
+  shadows, bird skeins, pollen and fireflies, a hidden set of 12
+  moonpetals, thorn-sprite combat, wading shallows, a day/night cycle
+  with a working clocktower clock, butterflies, chimney smoke and
+  synthesized music.
+- Navigation that reads at a glance: minimap and full map show the whole
+  courier route (village → windmill → bridge → lighthouse → shrine →
+  home) under the bright current leg, a compass rose, painted forests,
+  snow peaks and dunes; off-screen quest targets ride the screen edge
+  as a gold arrow with the distance.
 
 ## Layout
 
