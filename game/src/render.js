@@ -4,12 +4,13 @@
 // are drawn as vector sprites sorted by depth, under a day/night tint.
 import { WORLD, RIVER, LAKE, ROADS, LANDMARKS, HOUSES, biomeAt, makeRng } from './world.js';
 
+// Palette steps stay close together so the ground reads painted, not tiled.
 const BIOME_COLORS = {
-  meadow: ['#79b657', '#84c05f', '#6fae50', '#8fca6b'],
-  forest: ['#4e7d43', '#578a4a', '#466f3c', '#5f9551'],
-  pine: ['#55795a', '#5e8463', '#4c6d50', '#688d6c'],
-  snow: ['#eef4f8', '#e4eef5', '#f6fafc', '#dbe9f2'],
-  desert: ['#e8c98a', '#e2bf7c', '#f0d49a', '#dcb672'],
+  meadow: ['#7cb85a', '#80bc5e', '#78b356', '#84c163'],
+  forest: ['#527f46', '#55834a', '#4f7b43', '#58874d'],
+  pine: ['#587c5c', '#5c8160', '#547859', '#608564'],
+  snow: ['#edf3f7', '#eaf1f6', '#f0f5f9', '#e7eff5'],
+  desert: ['#e7c889', '#e5c584', '#ead08f', '#e2c07c'],
   lake: ['#3d8fb8'], river: ['#4aa3c7'],
 };
 
@@ -42,6 +43,43 @@ export function buildGround() {
     g.fill();
   }
   g.globalAlpha = 1;
+  // Cultivated fields by the village and the mill: wheat gold, tilled
+  // brown and vegetable rows, so the vale's people visibly farm it.
+  const field = (fx, fy, fw, fh, base, row) => {
+    g.save();
+    g.beginPath(); g.rect(fx * GROUND_SCALE, fy * GROUND_SCALE, fw * GROUND_SCALE, fh * GROUND_SCALE); g.clip();
+    g.fillStyle = base; g.fillRect(fx * GROUND_SCALE, fy * GROUND_SCALE, fw * GROUND_SCALE, fh * GROUND_SCALE);
+    g.strokeStyle = row; g.lineWidth = 5 * GROUND_SCALE;
+    for (let ry = fy + 14; ry < fy + fh; ry += 26) {
+      g.beginPath(); g.moveTo(fx * GROUND_SCALE, ry * GROUND_SCALE); g.lineTo((fx + fw) * GROUND_SCALE, ry * GROUND_SCALE); g.stroke();
+    }
+    g.restore();
+    g.strokeStyle = 'rgba(122,90,55,0.75)'; g.lineWidth = 3 * GROUND_SCALE;
+    g.strokeRect(fx * GROUND_SCALE, fy * GROUND_SCALE, fw * GROUND_SCALE, fh * GROUND_SCALE);
+  };
+  field(180, 1860, 330, 210, '#e3c169', 'rgba(190,150,70,0.55)');
+  field(560, 2050, 300, 190, '#8a6a48', 'rgba(110,82,52,0.9)');
+  field(1080, 1480, 320, 200, '#6fa653', 'rgba(80,130,60,0.85)');
+  field(1520, 1320, 280, 180, '#e3c169', 'rgba(190,150,70,0.55)');
+  // Dune ridges combed across the desert, and speckle texture everywhere:
+  // grass flecks, forest-floor dots, snow sparkle, desert pebbles.
+  g.strokeStyle = 'rgba(196,152,84,0.55)'; g.lineWidth = 7 * GROUND_SCALE; g.lineCap = 'round';
+  for (let i = 0; i < 26; i++) {
+    const dx = 2960 + rng() * 560, dy = 240 + rng() * 2200;
+    if (biomeAt(dx, dy) !== 'desert') continue;
+    g.beginPath(); g.arc(dx * GROUND_SCALE, dy * GROUND_SCALE, (70 + rng() * 90) * GROUND_SCALE, 3.5, 5.9); g.stroke();
+  }
+  for (let i = 0; i < 5200; i++) {
+    const x = rng() * WORLD.w, y = rng() * WORLD.h, b = biomeAt(x, y);
+    if (b === 'lake' || b === 'river') continue;
+    g.globalAlpha = 0.16 + rng() * 0.22;
+    g.fillStyle = b === 'snow' ? '#ffffff' : b === 'desert' ? '#c9a05e'
+      : b === 'meadow' ? (rng() < 0.5 ? '#5d9c46' : '#a5d97e') : '#39582f';
+    g.beginPath();
+    g.ellipse(x * GROUND_SCALE, y * GROUND_SCALE, (2 + rng() * 4) * GROUND_SCALE, (1.4 + rng() * 2.6) * GROUND_SCALE, rng() * 3, 0, 6.29);
+    g.fill();
+  }
+  g.globalAlpha = 1;
   // Sandy shore, then the lake and river water.
   const shore = (w, color) => {
     g.strokeStyle = color; g.lineWidth = w * GROUND_SCALE; g.lineCap = 'round'; g.lineJoin = 'round';
@@ -55,6 +93,15 @@ export function buildGround() {
   shore(150, '#e6d3a3');
   shore(112, '#57a8cc');
   shore(84, '#6cb9d9');
+  // Foam scallops where Lake Lumen laps its beach.
+  g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 4 * GROUND_SCALE; g.lineCap = 'round';
+  for (let i = 0; i < 30; i++) {
+    const a = (i / 30) * 6.283;
+    const fx = LAKE.x + Math.cos(a) * (LAKE.rx - 16), fy = LAKE.y + Math.sin(a) * (LAKE.ry - 14);
+    g.beginPath();
+    g.arc(fx * GROUND_SCALE, fy * GROUND_SCALE, 17 * GROUND_SCALE, a + 2.2, a + 4.1);
+    g.stroke();
+  }
   // Roads: pale dirt with a darker worn centre line.
   for (const pass of [[44, '#d9bd8a'], [34, '#e8d0a0'], [4, '#c9a96f']]) {
     g.strokeStyle = pass[1]; g.lineWidth = pass[0] * GROUND_SCALE; g.lineCap = 'round'; g.lineJoin = 'round';
@@ -262,6 +309,26 @@ export function drawLandmark(ctx, lm, time, state) {
     ctx.fillStyle = '#fff1d6';
     ctx.beginPath(); ctx.moveTo(0, -70); ctx.lineTo(14, -24); ctx.lineTo(0, 2); ctx.lineTo(-14, -24); ctx.closePath(); ctx.fill();
     ctx.restore();
+    // Ember motes spiral up off the crystal; festival lanterns hang
+    // from the shrine beam so the site glows even before the fight ends.
+    for (let i = 0; i < 16; i++) {
+      const t = (time * 0.16 + i / 16) % 1;
+      const mx = x + Math.sin(t * 9 + i * 2.4) * (26 + t * 54);
+      const my = y - 6 - t * 190;
+      ctx.fillStyle = `rgba(255,${170 + Math.floor(t * 60)},90,${(0.9 * (1 - t)).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(mx, my, 3.4 - t * 1.6, 0, 6.29); ctx.fill();
+    }
+    for (const lx of [x - 64, x + 64]) {
+      ctx.strokeStyle = 'rgba(90,70,50,0.8)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(lx, y - 106); ctx.lineTo(lx, y - 88); ctx.stroke();
+      const halo = ctx.createRadialGradient(lx, y - 76, 2, lx, y - 76, 34);
+      halo.addColorStop(0, 'rgba(255,205,110,0.65)'); halo.addColorStop(1, 'rgba(255,180,80,0)');
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(lx, y - 76, 34, 0, 6.29); ctx.fill();
+      ctx.fillStyle = '#ff9f43';
+      ctx.beginPath(); ctx.ellipse(lx, y - 76, 9, 12, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = '#ffe9a3';
+      ctx.beginPath(); ctx.ellipse(lx, y - 76, 4.5, 7.5, 0, 0, 6.29); ctx.fill();
+    }
   } else if (lm.kind === 'observatory') {
     shadow(ctx, x, y + 58, 92);
     ctx.fillStyle = '#e6ddf0'; ctx.fillRect(x - 62, y - 30, 124, 88);
@@ -327,10 +394,10 @@ export function drawLandmark(ctx, lm, time, state) {
     ctx.font = 'bold 15px Georgia, serif';
     const signW = ctx.measureText('✦ STONE BRIDGE ✦').width + 26;
     ctx.fillStyle = 'rgba(24,32,38,0.78)';
-    ctx.beginPath(); ctx.roundRect(x - 178 - signW / 2, y - 104, signW, 28, 14); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(x - 68 - signW / 2, y - 112, signW, 28, 14); ctx.fill();
     ctx.strokeStyle = 'rgba(255,209,102,0.7)'; ctx.lineWidth = 1.8; ctx.stroke();
     ctx.fillStyle = '#ffd166'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('✦ STONE BRIDGE ✦', x - 178, y - 89);
+    ctx.fillText('✦ STONE BRIDGE ✦', x - 68, y - 97);
   }
 }
 
@@ -411,8 +478,9 @@ export function drawTrike(ctx, x, y, angle, speed, time) {
 
 export function drawSprite(ctx, s, time) {
   const bob = Math.sin(time * 3 + s.phase) * 6;
-  shadow(ctx, s.x, s.y + 16, 18);
-  ctx.save(); ctx.translate(s.x, s.y + bob);
+  const sc = s.scale || 1;
+  shadow(ctx, s.x, s.y + 16 * sc, 18 * sc);
+  ctx.save(); ctx.translate(s.x, s.y + bob); ctx.scale(sc, sc);
   if (s.hitT > 0) ctx.translate((Math.random() - 0.5) * 6, 0);
   ctx.fillStyle = s.hitT > 0 ? '#ff6b6b' : '#4a6741';
   ctx.beginPath(); ctx.arc(0, 0, 19, 0, 6.29); ctx.fill();
@@ -431,8 +499,8 @@ export function drawSprite(ctx, s, time) {
   ctx.beginPath(); ctx.arc(0, 7, 6, 3.5, 5.9); ctx.stroke();
   ctx.restore();
   if (s.hp < 3) {
-    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(s.x - 18, s.y - 40 + bob, 36, 6);
-    ctx.fillStyle = '#ff6b6b'; ctx.fillRect(s.x - 17, s.y - 39 + bob, 34 * (s.hp / 3), 4);
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(s.x - 18, s.y - 40 * sc + bob, 36, 6);
+    ctx.fillStyle = '#ff6b6b'; ctx.fillRect(s.x - 17, s.y - 39 * sc + bob, 34 * (s.hp / 3), 4);
   }
 }
 
@@ -456,6 +524,85 @@ export function drawPickup(ctx, x, y, kind, time) {
     ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.arc(0, 0, 4, 0, 6.29); ctx.fill();
   }
   ctx.restore();
+}
+
+// Snow-capped peaks wall the northern horizon; desert cacti, a grazing
+// flock and lake ducks make the biomes feel lived in at a glance.
+const PEAKS = [
+  [180, 185, 0.95], [560, 135, 1.2], [980, 195, 0.9], [1400, 130, 1.25],
+  [1780, 190, 0.95], [2260, 140, 1.15], [2480, 200, 0.85], [3060, 145, 1.1], [3420, 195, 0.9],
+];
+export function drawPeak(ctx, x, y, s) {
+  shadow(ctx, x, y + 46 * s, 120 * s);
+  ctx.fillStyle = '#8fa5b5';
+  ctx.beginPath();
+  ctx.moveTo(x - 130 * s, y + 50 * s); ctx.lineTo(x, y - 150 * s); ctx.lineTo(x + 130 * s, y + 50 * s);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#a9bfcd';
+  ctx.beginPath();
+  ctx.moveTo(x - 130 * s, y + 50 * s); ctx.lineTo(x, y - 150 * s); ctx.lineTo(x - 18 * s, y + 50 * s);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(x - 44 * s, y - 82 * s); ctx.lineTo(x, y - 150 * s); ctx.lineTo(x + 44 * s, y - 82 * s);
+  ctx.lineTo(x + 20 * s, y - 96 * s); ctx.lineTo(x, y - 78 * s); ctx.lineTo(x - 22 * s, y - 98 * s);
+  ctx.closePath(); ctx.fill();
+}
+
+export function drawCactus(ctx, c) {
+  shadow(ctx, c.x, c.y + 6, 20 * c.s);
+  ctx.fillStyle = '#4a8f5c';
+  ctx.beginPath(); ctx.roundRect(c.x - 9 * c.s, c.y - 58 * c.s, 18 * c.s, 62 * c.s, 9 * c.s); ctx.fill();
+  if (c.arm) {
+    ctx.beginPath(); ctx.roundRect(c.x + 9 * c.s, c.y - 40 * c.s, 20 * c.s, 11 * c.s, 5 * c.s); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(c.x + 19 * c.s, c.y - 58 * c.s, 11 * c.s, 28 * c.s, 5 * c.s); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(c.x - 27 * c.s, c.y - 30 * c.s, 18 * c.s, 10 * c.s, 5 * c.s); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(c.x - 27 * c.s, c.y - 46 * c.s, 10 * c.s, 24 * c.s, 5 * c.s); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.fillRect(c.x - 4 * c.s, c.y - 52 * c.s, 3 * c.s, 48 * c.s);
+  ctx.fillStyle = '#ff8fab';
+  ctx.beginPath(); ctx.arc(c.x, c.y - 62 * c.s, 3.6 * c.s, 0, 6.29); ctx.fill();
+}
+
+export function drawSheep(ctx, x, y, time, phase) {
+  const graze = Math.sin(time * 0.6 + phase) > 0.25;
+  const face = Math.sin(phase * 3.1) >= 0 ? 1 : -1;
+  shadow(ctx, x, y + 12, 24);
+  ctx.strokeStyle = '#5a4a3a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  for (const dx of [-13, -5, 8, 15]) {
+    ctx.beginPath(); ctx.moveTo(x + dx, y + 4); ctx.lineTo(x + dx, y + 13); ctx.stroke();
+  }
+  ctx.fillStyle = '#f7f2e4';
+  for (const [dx, dy, r] of [[-14, -6, 13], [0, -12, 16], [14, -6, 13], [-6, -18, 12], [8, -17, 12]]) {
+    ctx.beginPath(); ctx.arc(x + dx, y + dy, r, 0, 6.29); ctx.fill();
+  }
+  const headY = graze ? y + 6 : y - 14;
+  ctx.fillStyle = '#6b5546';
+  ctx.beginPath(); ctx.ellipse(x + face * 26, headY, 9, 7, face * 0.4, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#f7f2e4';
+  ctx.beginPath(); ctx.arc(x + face * 22, headY - 7, 6.5, 0, 6.29); ctx.fill();
+}
+
+export function drawDuck(ctx, x, y, time, phase) {
+  const face = Math.sin(time * 0.14 + phase) >= 0 ? 1 : -1;
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.ellipse(x - face * 16, y + 4, 22 + Math.sin(time * 2 + phase) * 4, 6, 0, 0, 6.29);
+  ctx.stroke();
+  ctx.fillStyle = '#fdfaf2';
+  ctx.beginPath(); ctx.ellipse(x, y, 17, 10, 0, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x - face * 14, y - 3); ctx.lineTo(x - face * 24, y - 11); ctx.lineTo(x - face * 12, y + 3); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#e8e0cc';
+  ctx.beginPath(); ctx.ellipse(x - face * 2, y - 2, 10, 6, face * 0.25, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#fdfaf2';
+  ctx.beginPath(); ctx.arc(x + face * 15, y - 10, 7.5, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#f2a03d';
+  ctx.beginPath();
+  ctx.moveTo(x + face * 20, y - 12); ctx.lineTo(x + face * 29, y - 9); ctx.lineTo(x + face * 20, y - 6);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#33241c';
+  ctx.beginPath(); ctx.arc(x + face * 16, y - 11, 1.6, 0, 6.29); ctx.fill();
 }
 
 // Festival lanterns ring the plaza and guard both ends of Stone Bridge.
@@ -526,7 +673,7 @@ export function drawAmbientLife(ctx, view, state) {
     }
   }
   // Birds: two loose skeins, wings flapping, crossing left to right.
-  ctx.strokeStyle = 'rgba(38,52,64,0.8)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(38,52,64,0.55)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
   for (let flock = 0; flock < 2; flock++) {
     const fx = ((time * (46 + flock * 17) + flock * 760) % (view.w + 420)) - 210;
     const fy = 120 + flock * 210 + Math.sin(time * 0.5 + flock * 3) * 22;
@@ -613,6 +760,18 @@ export function drawWorld(ctx, view, state) {
       ctx.beginPath(); ctx.moveTo(r.x - 12 * r.s, r.y - 16 * r.s); ctx.lineTo(r.x + 6 * r.s, r.y - 24 * r.s); ctx.lineTo(r.x + 4 * r.s, r.y); ctx.closePath(); ctx.fill();
     },
   });
+  for (const [px, py, ps] of PEAKS) if (inView(px, py, 300)) solids.push({ y: py + 40, draw: () => drawPeak(ctx, px, py, ps) });
+  for (const c of sc.cacti) if (inView(c.x, c.y)) solids.push({ y: c.y, draw: () => drawCactus(ctx, c) });
+  for (const sh of sc.sheep) {
+    const sx = sh.homeX + Math.sin(time * 0.11 + sh.phase) * 34;
+    const sy = sh.homeY + Math.cos(time * 0.09 + sh.phase * 1.3) * 20;
+    if (inView(sx, sy)) solids.push({ y: sy, draw: () => drawSheep(ctx, sx, sy, time, sh.phase) });
+  }
+  for (const d of sc.ducks) {
+    const dx = d.homeX + Math.sin(time * 0.14 + d.phase) * 66;
+    const dy = d.homeY + Math.sin(time * 0.3 + d.phase) * 12;
+    if (inView(dx, dy)) solids.push({ y: dy, draw: () => drawDuck(ctx, dx, dy, time, d.phase) });
+  }
   HOUSES.forEach(([x, y, style]) => { if (inView(x, y, 220)) solids.push({ y: y + 34, draw: () => drawHouse(ctx, x, y, style, time) }); });
   for (const lm of LANDMARKS) {
     if (lm.kind === 'bridge') continue;

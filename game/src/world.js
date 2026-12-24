@@ -122,7 +122,7 @@ export function onBridge(x, y) {
 // Scatter trees, rocks, flowers, seeds, moonpetals and sprites once.
 export function buildScatter() {
   const rng = makeRng(20261224);
-  const trees = [], rocks = [], flowers = [], tufts = [];
+  const trees = [], rocks = [], flowers = [], tufts = [], cacti = [];
   for (let i = 0; i < 2600; i++) {
     const x = rng() * WORLD.w, y = rng() * WORLD.h;
     const b = biomeAt(x, y);
@@ -133,7 +133,8 @@ export function buildScatter() {
     if (HOUSES.some(([hx, hy]) => Math.hypot(x - hx, y - hy) < 105)) continue;
     if (LANDMARKS.some((l) => Math.hypot(x - l.x, y - l.y) < 150)) continue;
     const r = rng();
-    if ((b === 'forest' || b === 'pine') && r < 0.72) trees.push({ x, y, s: 0.8 + rng() * 0.7, pine: b === 'pine' || rng() < 0.4, hue: rng() });
+    if (b === 'desert' && r < 0.22) cacti.push({ x, y, s: 0.55 + rng() * 0.5, arm: rng() < 0.7 });
+    else if ((b === 'forest' || b === 'pine') && r < 0.72) trees.push({ x, y, s: 0.8 + rng() * 0.7, pine: b === 'pine' || rng() < 0.4, hue: rng() });
     else if (b === 'meadow' && r < 0.16) trees.push({ x, y, s: 0.75 + rng() * 0.6, pine: false, hue: rng() });
     else if (r < 0.30) rocks.push({ x, y, s: 0.5 + rng() * 1.1, seed: rng() * 9 });
     else if (b === 'meadow' && r < 0.62) flowers.push({ x, y, c: ['#ff8fab', '#ffd166', '#c77dff', '#ffffff'][i % 4] });
@@ -155,5 +156,11 @@ export function buildScatter() {
     x: 300 + rng() * 3000, y: 500 + rng() * 1800, phase: rng() * 6.28,
     c: ['#ffb703', '#ff8fab', '#90e0ef'][Math.floor(rng() * 3)],
   }));
-  return { trees, rocks, flowers, tufts, seeds, petals, sprites, butterflies };
+  // A small flock grazes the meadow south-west of Lanternwick, and three
+  // ducks drift Lake Lumen — the vale is inhabited, not just decorated.
+  const sheep = [[300, 1795], [415, 1835], [215, 1845], [505, 1785], [350, 1745], [1150, 1765], [1250, 1815]]
+    .map(([x, y], i) => ({ homeX: x, homeY: y, phase: i * 1.7 }));
+  const ducks = [[1420, 2190], [1510, 2265], [1660, 2160]]
+    .map(([x, y], i) => ({ homeX: x, homeY: y, phase: i * 2.1 }));
+  return { trees, rocks, flowers, tufts, cacti, seeds, petals, sprites, butterflies, sheep, ducks };
 }

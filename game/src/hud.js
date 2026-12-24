@@ -45,6 +45,21 @@ function drawValeMini(ctx, x, y, w, h, state, labels) {
   ctx.stroke();
   ctx.fillStyle = '#57a8cc';
   ctx.beginPath(); ctx.ellipse(x + LAKE.x * sx, y + LAKE.y * sy, LAKE.rx * sx, LAKE.ry * sy, 0, 0, 6.29); ctx.fill();
+  if (labels) {
+    // Named waters, lettered like a hand-drawn atlas.
+    ctx.fillStyle = 'rgba(255,248,231,0.95)';
+    ctx.font = 'italic bold 19px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('Lake Lumen', x + LAKE.x * sx, y + LAKE.y * sy);
+    ctx.save();
+    ctx.translate(x + 2065 * sx, y + 1620 * sy); ctx.rotate(1.32);
+    ctx.font = 'italic bold 15px Georgia, serif';
+    ctx.fillText('Ember River', 0, 0);
+    ctx.restore();
+    ctx.fillStyle = 'rgba(90,70,50,0.8)';
+    ctx.font = 'italic bold 15px Georgia, serif';
+    ctx.fillText('the Shimmering Sands', x + 3230 * sx, y + 1120 * sy);
+    ctx.fillText('Pinewood Hills', x + 2830 * sx, y + 700 * sy);
+  }
   // Roads.
   ctx.strokeStyle = '#e8d0a0'; ctx.lineWidth = Math.max(2, 30 * sx);
   for (const road of ROADS) {

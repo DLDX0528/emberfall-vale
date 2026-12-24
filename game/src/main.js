@@ -346,9 +346,9 @@ function stageShot(name) {
   state.titleT = 0;
   if (name === 'cover') {
     state.quest = 2; state.seeds = 3; state.petals = 4; state.dayT = 0.37;
-    p.x = 612; p.y = 1608; p.angle = -0.5; p.face = 1; p.walk = 2.2; p.riding = false;
-    state.trike = { x: 712, y: 1582, angle: -0.25 };
-    state.shotCamY = 1010;
+    p.x = 596; p.y = 1588; p.angle = -0.5; p.face = 1; p.walk = 2.2; p.riding = false;
+    state.trike = { x: 706, y: 1552, angle: -0.18 };
+    state.shotCamY = 990;
     toast('Quest updated: deliver the seeds to Old Bram at the windmill');
   } else if (name === 'map') {
     state.quest = 3; state.seeds = 3; state.petals = 6; state.dayT = 0.4;
@@ -368,11 +368,13 @@ function stageShot(name) {
     }
   } else if (name === 'shrine') {
     state.quest = 4; state.seeds = 3; state.petals = 9; state.dayT = 0.72; state.spritesCleared = 1;
-    p.x = 2608; p.y = 512; p.angle = -0.7; p.face = 1; p.riding = false; p.swingT = 0.16; p.aim = -0.7;
-    state.trike = { x: 2462, y: 452, angle: -0.45 };
-    state.shotCamY = 150;
+    p.x = 2608; p.y = 512; p.angle = -0.7; p.face = 1; p.riding = false; p.swingT = 0.17; p.aim = -0.55;
+    state.trike = { x: 2342, y: 442, angle: 0.12 };
+    state.shotCamY = 96;
     const shrineSprites = scatter.sprites.filter((s) => Math.hypot(s.homeX - 2680, s.homeY - 360) < 420);
-    shrineSprites.forEach((s, i) => { s.x = 2680 + (i - 1) * 130; s.y = 470 + (i % 2) * 60; s.hp = i === 1 ? 2 : 3; });
+    shrineSprites.forEach((s, i) => {
+      s.x = 2680 + (i - 1) * 128; s.y = 478 + (i % 2) * 58; s.hp = i === 1 ? 2 : 3; s.scale = 1.32;
+    });
     toast('Clear the thorn sprites at the Ember Shrine (1 / 3)');
     burst(2680, 330, '#ffb26b', 30, 180, 1.2, 3.8);
   }
