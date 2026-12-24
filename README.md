@@ -1,0 +1,43 @@
+# Emberfall Vale
+
+An original open-world courier adventure in one static page. You are the
+vale's courier on festival day: cross a whole valley — snowy north, pine
+hills, a river with a stone bridge, Lake Lumen, desert east — on foot or
+on your brass-and-teal trike, following the gold route from quest to quest.
+
+## Play
+
+Open `game/index.html` in desktop Chrome (or serve the folder with any
+static server). No build step, no network requests, no assets to load:
+every sprite is drawn in code and every sound is synthesized live.
+
+- **W A S D / arrows** — walk or drive
+- **Shift** — run / boost the trike
+- **E** — talk to people, hop on or off the trike
+- **Click / J** — swing your sword at thorn sprites
+- **M** — full map of the vale with your route and every landmark
+
+## The world
+
+- One continuous 3600×2600 valley: Lanternwick village and its
+  clocktower, Old Bram's windmill, Stone Bridge, the Lake Lumen
+  lighthouse, the Ember Shrine, Starwatch Observatory, Sun Arch and
+  Mistfall, threaded together by dirt roads.
+- A six-quest chain: gather ember seeds, deliver them by trike, cross
+  the bridge, light the lighthouse, clear the shrine, bring the ember
+  home for the Festival of Embers (fireworks included).
+- Six named villagers with dialogue, a hidden set of 12 moonpetals,
+  thorn-sprite combat, wading shallows, a day/night cycle with a working
+  clocktower clock, butterflies, chimney smoke and synthesized music.
+
+## Layout
+
+- `game/` — the playable static game (`index.html` + ES modules in
+  `game/src/`: world data, renderer, HUD/maps, audio, game logic).
+- `screenshots/` — four real renders of the game (cover, full map,
+  trike crossing Stone Bridge, shrine at dusk).
+- `main.ts` — the hand-in program: copies `game/` and `screenshots/` to
+  `/output` and writes `dossier.json` via `vendor/makefun-game.ts`.
+- `vendor/makefun-game.ts` — the make.fun kit library, unchanged.
+
+MIT licensed. Built for make.fun's best-open-world-game bounty.
