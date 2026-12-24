@@ -52,6 +52,50 @@ function drawValeMini(ctx, x, y, w, h, state, labels) {
     road.forEach(([px, py], i) => i ? ctx.lineTo(x + px * sx, y + py * sy) : ctx.moveTo(x + px * sx, y + py * sy));
     ctx.stroke();
   }
+  // Painted texture: pine dots in the north-east, round trees in the west,
+  // snow peaks along the top, dune arcs in the desert, village rooftops.
+  const dotRng = (seed) => { let s = seed; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
+  const rng = dotRng(4242);
+  for (let i = 0; i < (labels ? 260 : 70); i++) {
+    const wx = rng() * WORLD.w, wy = rng() * WORLD.h;
+    const inPine = wx > 2350 && wy < 900, inForest = wx < 820 && wy < 1250;
+    if (!inPine && !inForest) continue;
+    ctx.fillStyle = inPine ? 'rgba(38,84,52,0.85)' : 'rgba(46,110,54,0.8)';
+    const dx = x + wx * sx, dy = y + wy * sy, r = labels ? 5 : 2.6;
+    if (inPine) {
+      ctx.beginPath(); ctx.moveTo(dx - r, dy + r); ctx.lineTo(dx, dy - r * 1.5); ctx.lineTo(dx + r, dy + r); ctx.closePath(); ctx.fill();
+    } else { ctx.beginPath(); ctx.arc(dx, dy, r, 0, 6.29); ctx.fill(); }
+  }
+  if (labels) {
+    ctx.fillStyle = '#e8f1f7'; ctx.strokeStyle = 'rgba(120,150,170,0.85)'; ctx.lineWidth = 1.6;
+    for (let i = 0; i < 9; i++) {
+      const px = x + (140 + i * 390) * sx, py = y + 96 * sy, s = 26 * sx + 6;
+      ctx.beginPath(); ctx.moveTo(px - s, py + s * 0.7); ctx.lineTo(px, py - s); ctx.lineTo(px + s, py + s * 0.7); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(190,145,80,0.75)'; ctx.lineWidth = 2.4;
+    for (let i = 0; i < 7; i++) {
+      const dx = x + (3120 + (i % 3) * 170) * sx, dy = y + (700 + i * 260) * sy;
+      ctx.beginPath(); ctx.arc(dx, dy, 42 * sx + 10, 3.4, 6.0); ctx.stroke();
+    }
+    for (const [hx, hy] of [[430, 1420], [520, 1560], [760, 1460], [840, 1600], [470, 1680], [700, 1720], [900, 1420], [360, 1580]]) {
+      ctx.fillStyle = '#c2503c';
+      ctx.fillRect(x + hx * sx - 5, y + hy * sy - 5, 10, 10);
+      ctx.strokeStyle = '#fff8e7'; ctx.lineWidth = 1.2;
+      ctx.strokeRect(x + hx * sx - 5, y + hy * sy - 5, 10, 10);
+    }
+  }
+  // The whole courier route, faint under the bright current leg: village,
+  // windmill, bridge, lighthouse, shrine, and home to the clocktower.
+  const routeIds = ['clocktower', 'windmill', 'bridge', 'lighthouse', 'shrine', 'clocktower'];
+  ctx.strokeStyle = 'rgba(255,248,231,0.55)'; ctx.lineWidth = labels ? 3 : 1.8;
+  ctx.setLineDash([4, 7]); ctx.beginPath();
+  routeIds.forEach((id, i) => {
+    const lm = LANDMARKS.find((l) => l.id === id);
+    const rx = x + lm.x * sx, ry = y + lm.y * sy;
+    i ? ctx.lineTo(rx, ry) : ctx.moveTo(rx, ry);
+  });
+  ctx.stroke(); ctx.setLineDash([]);
   // Gold route: player -> quest target, dashed and unmissable.
   if (state.questTarget && state.quest < 6) {
     ctx.strokeStyle = GOLD; ctx.lineWidth = labels ? 5 : 3.4; ctx.setLineDash([10, 8]);
@@ -87,6 +131,23 @@ function drawValeMini(ctx, x, y, w, h, state, labels) {
   ctx.fillStyle = '#e4572e'; ctx.strokeStyle = '#fff8e7'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(8, 8); ctx.lineTo(0, 4); ctx.lineTo(-8, 8); ctx.closePath();
   ctx.fill(); ctx.stroke(); ctx.restore();
+  // Compass rose, bottom-right of the map.
+  const cx = x + w - (labels ? 52 : 30), cy = y + h - (labels ? 52 : 30), cr = labels ? 34 : 19;
+  ctx.fillStyle = 'rgba(24,32,38,0.65)';
+  ctx.beginPath(); ctx.arc(cx, cy, cr, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,209,102,0.8)'; ctx.lineWidth = 1.8; ctx.stroke();
+  for (let i = 0; i < 4; i++) {
+    const a = i * 1.571 - 1.571;
+    ctx.fillStyle = i === 0 ? '#ffd166' : '#fff8e7';
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * (cr - 5), cy + Math.sin(a) * (cr - 5));
+    ctx.lineTo(cx + Math.cos(a + 2.5) * 7, cy + Math.sin(a + 2.5) * 7);
+    ctx.lineTo(cx + Math.cos(a - 2.5) * 7, cy + Math.sin(a - 2.5) * 7);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = '#ffd166'; ctx.font = `bold ${labels ? 17 : 12}px Georgia, serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('N', cx, cy - cr - 11);
   ctx.restore();
   ctx.strokeStyle = 'rgba(255,209,102,0.8)'; ctx.lineWidth = 2.4;
   ctx.beginPath(); ctx.roundRect(x, y, w, h, 12); ctx.stroke();
@@ -134,18 +195,47 @@ export function drawHud(ctx, view, state) {
   ctx.fillStyle = GOLD; ctx.font = 'bold 17px Georgia, serif'; ctx.textAlign = 'center';
   ctx.fillText(p.riding ? '🛺 RIDING THE TRIKE' : '🥾 ON FOOT', view.w - 128, view.h - 31);
 
-  if (state.toast && state.toastT > 0) {
+  // Off-screen quest arrow: the gold route continues past the screen edge.
+  if (!state.mapOpen) drawEdgeArrow(ctx, view, state);
+  if (state.toast && state.toastT > 0 && !state.mapOpen) {
+    // Bottom-centre pill, clear of the quest tracker, minimap and landmarks.
     ctx.globalAlpha = Math.min(1, state.toastT);
-    ctx.font = 'bold 23px Georgia, serif';
-    const tw = Math.min(900, ctx.measureText(state.toast).width + 90);
-    panel(ctx, view.w / 2 - tw / 2, 84, tw, 56, 28);
+    ctx.font = 'bold 21px Georgia, serif';
+    const tw = Math.min(880, ctx.measureText(state.toast).width + 80);
+    panel(ctx, view.w / 2 - tw / 2, view.h - 122, tw, 50, 25);
     ctx.fillStyle = INK; ctx.textAlign = 'center';
-    ctx.fillText(state.toast, view.w / 2, 121);
+    ctx.fillText(state.toast, view.w / 2, view.h - 90);
     ctx.globalAlpha = 1;
   }
   if (state.dialogue) drawDialogue(ctx, view, state.dialogue);
   if (state.mapOpen) drawFullMap(ctx, view, state);
   if (state.titleT > 0) drawTitle(ctx, view, state);
+}
+
+// When the quest target is off-screen, a gold arrow rides the screen edge
+// pointing the way, with the distance — open-world navigation at a glance.
+function drawEdgeArrow(ctx, view, state) {
+  const q = state.questTarget;
+  if (!q || state.quest >= 6) return;
+  const sx = q.x - state.camX, sy = q.y - state.camY;
+  if (sx > 40 && sx < view.w - 40 && sy > 40 && sy < view.h - 40) return;
+  const cx = view.w / 2, cy = view.h / 2;
+  const ang = Math.atan2(sy - cy, sx - cx);
+  const ex = Math.max(64, Math.min(view.w - 64, cx + Math.cos(ang) * (view.w / 2 - 70)));
+  const ey = Math.max(150, Math.min(view.h - 150, cy + Math.sin(ang) * (view.h / 2 - 90)));
+  const d = Math.round(Math.hypot(q.x - state.player.x, q.y - state.player.y) / 10);
+  ctx.save(); ctx.translate(ex, ey);
+  ctx.fillStyle = 'rgba(24,32,38,0.82)';
+  ctx.beginPath(); ctx.arc(0, 0, 27, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 2.4; ctx.stroke();
+  ctx.rotate(ang);
+  ctx.fillStyle = GOLD;
+  ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-5, -10); ctx.lineTo(-1, 0); ctx.lineTo(-5, 10); ctx.closePath(); ctx.fill();
+  ctx.rotate(-ang);
+  ctx.fillStyle = INK; ctx.font = 'bold 15px Georgia, serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(`${d} m`, 0, 42);
+  ctx.restore();
 }
 
 function clockLabel(dayT) {
@@ -181,7 +271,7 @@ function drawDialogue(ctx, view, d) {
 }
 
 function drawFullMap(ctx, view, state) {
-  ctx.fillStyle = 'rgba(10,16,22,0.72)'; ctx.fillRect(0, 0, view.w, view.h);
+  ctx.fillStyle = 'rgba(10,16,22,0.92)'; ctx.fillRect(0, 0, view.w, view.h);
   const w = 1040, h = 596, x = view.w / 2 - w / 2, y = 64;
   panel(ctx, x - 18, y - 52, w + 36, h + 104, 18);
   ctx.fillStyle = GOLD; ctx.font = 'bold 30px Georgia, serif'; ctx.textAlign = 'center';

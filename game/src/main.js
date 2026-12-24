@@ -346,8 +346,8 @@ function stageShot(name) {
   state.titleT = 0;
   if (name === 'cover') {
     state.quest = 2; state.seeds = 3; state.petals = 4; state.dayT = 0.37;
-    p.x = 628; p.y = 1596; p.angle = -0.5; p.face = 1; p.walk = 2.2; p.riding = false;
-    state.trike = { x: 742, y: 1658, angle: -0.3 };
+    p.x = 612; p.y = 1608; p.angle = -0.5; p.face = 1; p.walk = 2.2; p.riding = false;
+    state.trike = { x: 712, y: 1582, angle: -0.25 };
     state.shotCamY = 1010;
     toast('Quest updated: deliver the seeds to Old Bram at the windmill');
   } else if (name === 'map') {

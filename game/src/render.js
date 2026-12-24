@@ -148,6 +148,22 @@ export function drawHouse(ctx, x, y, style, time) {
   ctx.strokeRect(x - 36, y - 16, 16, 16); ctx.strokeRect(x + 20, y - 16, 16, 16);
   ctx.fillStyle = '#ff8fab';
   for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(x - 34 + i * 4, y + 4, 2.4, 0, 6.29); ctx.fill(); }
+  // Window crosses, roof tile rows and a stone doorstep path.
+  ctx.strokeStyle = 'rgba(122,79,51,0.85)'; ctx.lineWidth = 2;
+  for (const wx of [x - 36, x + 20]) {
+    ctx.beginPath(); ctx.moveTo(wx + 8, y - 16); ctx.lineTo(wx + 8, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(wx, y - 8); ctx.lineTo(wx + 16, y - 8); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 3;
+  for (let i = 1; i < 4; i++) {
+    const ry = y - 28 - i * 13, half = 58 - i * 14;
+    ctx.beginPath(); ctx.moveTo(x - half, ry); ctx.lineTo(x + half, ry); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(190,175,145,0.9)';
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath(); ctx.ellipse(x, y + 42 + i * 13, 15 - i * 2, 6, 0, 0, 6.29); ctx.fill();
+  }
+  ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.arc(x + 7, y + 16, 2.6, 0, 6.29); ctx.fill();
 }
 
 export function drawLandmark(ctx, lm, time, state) {
@@ -295,11 +311,31 @@ export function drawLandmark(ctx, lm, time, state) {
       ctx.fillStyle = '#7a6850';
       ctx.fillRect(x + i - 5, y - 56, 10, 16); ctx.fillRect(x + i - 5, y + 40, 10, 16);
     }
+    // Stone arch faces and river foam where the current meets the piers.
+    ctx.fillStyle = '#9a8668';
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(x, y + side * 52, 96, 17, 0, side > 0 ? 0 : 3.14, side > 0 ? 3.14 : 6.29);
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    for (let i = 0; i < 9; i++) {
+      const fx = x - 150 + i * 38 + Math.sin(time * 2.4 + i * 1.7) * 7;
+      ctx.beginPath(); ctx.ellipse(fx, y - 64, 13, 4, 0, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(fx + 14, y + 66, 12, 3.6, 0, 0, 6.29); ctx.fill();
+    }
+    ctx.font = 'bold 15px Georgia, serif';
+    const signW = ctx.measureText('✦ STONE BRIDGE ✦').width + 26;
+    ctx.fillStyle = 'rgba(24,32,38,0.78)';
+    ctx.beginPath(); ctx.roundRect(x - 178 - signW / 2, y - 104, signW, 28, 14); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,209,102,0.7)'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.fillStyle = '#ffd166'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('✦ STONE BRIDGE ✦', x - 178, y - 89);
   }
 }
 
 export function drawPerson(ctx, x, y, opts) {
-  const { color, hat, face = 1, walk = 0, scale = 1, scarf = null } = opts;
+  const { color, hat, face = 1, walk = 0, scale = 1, scarf = null, satchel = false } = opts;
   ctx.save(); ctx.translate(x, y); ctx.scale(face * scale, scale);
   shadow(ctx, 0, 4, 17);
   const bob = Math.abs(Math.sin(walk)) * 3;
@@ -324,6 +360,15 @@ export function drawPerson(ctx, x, y, opts) {
   ctx.beginPath(); ctx.ellipse(0, -64 - bob, 15, 5, 0, 0, 6.29); ctx.fill();
   ctx.fillRect(-9, -78 - bob, 18, 14);
   ctx.fillStyle = '#33241c'; ctx.beginPath(); ctx.arc(5, -56 - bob, 1.8, 0, 6.29); ctx.fill();
+  if (satchel) {
+    // The courier's leather satchel, ember seed glowing at its flap.
+    ctx.fillStyle = '#8a5f2c'; ctx.fillRect(-19, -34 - bob, 17, 19);
+    ctx.strokeStyle = '#6e4a20'; ctx.lineWidth = 2; ctx.strokeRect(-19, -34 - bob, 17, 19);
+    ctx.beginPath(); ctx.moveTo(-19, -27 - bob); ctx.lineTo(-2, -27 - bob); ctx.stroke();
+    ctx.fillStyle = '#ffb26b'; ctx.beginPath(); ctx.arc(-10, -31 - bob, 3.6, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = '#6e4a20'; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(-12, -34 - bob); ctx.lineTo(8, -48 - bob); ctx.stroke();
+  }
   if (scarf) {
     ctx.strokeStyle = scarf; ctx.lineWidth = 6;
     ctx.beginPath(); ctx.moveTo(-6, -46 - bob);
@@ -413,6 +458,101 @@ export function drawPickup(ctx, x, y, kind, time) {
   ctx.restore();
 }
 
+// Festival lanterns ring the plaza and guard both ends of Stone Bridge.
+// Their glow is faint at noon and blooms at dusk, so the vale's day cycle
+// is visible in every screenshot, not just in the clock.
+const LANTERNS = [
+  [470, 1430], [810, 1430], [450, 1660], [830, 1660], [640, 1385], [640, 1705],
+  [1975, 1145], [1975, 1275], [2325, 1145], [2325, 1275],
+  [1240, 1190], [1420, 1190], [2900, 1490], [3060, 1490],
+];
+export function drawLantern(ctx, x, y, time, glow) {
+  shadow(ctx, x, y + 4, 13);
+  ctx.strokeStyle = '#4a3b30'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 62); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x, y - 62); ctx.lineTo(x + 14, y - 62); ctx.stroke();
+  const flicker = 0.9 + Math.sin(time * 7 + x * 0.05) * 0.1;
+  const halo = ctx.createRadialGradient(x + 14, y - 48, 2, x + 14, y - 48, 46 * flicker);
+  halo.addColorStop(0, `rgba(255,205,110,${(0.55 * glow).toFixed(3)})`);
+  halo.addColorStop(1, 'rgba(255,180,80,0)');
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x + 14, y - 48, 46 * flicker, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#ff9f43';
+  ctx.beginPath(); ctx.ellipse(x + 14, y - 48, 10, 13, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#ffe9a3';
+  ctx.beginPath(); ctx.ellipse(x + 14, y - 48, 5.5, 8, 0, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = 'rgba(160,80,30,0.8)'; ctx.lineWidth = 1.6;
+  for (const dx of [-6, 0, 6]) {
+    ctx.beginPath(); ctx.moveTo(x + 14 + dx, y - 60); ctx.lineTo(x + 14 + dx, y - 36); ctx.stroke();
+  }
+  ctx.fillStyle = '#8a5a44'; ctx.fillRect(x + 7, y - 64, 14, 5); ctx.fillRect(x + 7, y - 37, 14, 5);
+}
+
+// A small name pill over each villager: the vale is inhabited, and the
+// quest giver is findable at a glance.
+export function drawNameTag(ctx, x, y, name) {
+  ctx.font = 'bold 14px Georgia, serif';
+  const w = ctx.measureText(name).width + 18;
+  ctx.fillStyle = 'rgba(24,32,38,0.72)';
+  ctx.beginPath(); ctx.roundRect(x - w / 2, y - 12, w, 24, 12); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,209,102,0.65)'; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.fillStyle = '#fff8e7'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(name, x, y + 1);
+}
+
+// Wooden way-signs at every landmark, naming the place in the world itself.
+export function drawWaySign(ctx, x, y, name) {
+  shadow(ctx, x, y + 4, 16);
+  ctx.fillStyle = '#7a4f33'; ctx.fillRect(x - 4, y - 34, 8, 38);
+  ctx.font = 'bold 15px Georgia, serif';
+  const w = Math.max(86, ctx.measureText(name).width + 22);
+  ctx.fillStyle = '#a9743f';
+  ctx.beginPath(); ctx.roundRect(x - w / 2, y - 62, w, 30, 6); ctx.fill();
+  ctx.strokeStyle = '#7a4f33'; ctx.lineWidth = 2.4; ctx.stroke();
+  ctx.fillStyle = '#fff3d6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(name, x, y - 46);
+}
+
+// Living sky, drawn in screen space after the world: drifting cloud
+// shadows, a skein of birds crossing the vale, and pollen by day that
+// turns to fireflies at dusk. All deterministic from time alone.
+export function drawAmbientLife(ctx, view, state) {
+  const { time } = state;
+  for (let i = 0; i < 4; i++) {
+    const cx = ((time * (14 + i * 5) + i * 430) % (view.w + 560)) - 280;
+    const cy = 90 + i * 150 + Math.sin(time * 0.2 + i * 2) * 26;
+    ctx.fillStyle = 'rgba(30,50,40,0.10)';
+    for (const [dx, dy, rx] of [[0, 0, 150], [-95, 18, 95], [100, 14, 105]]) {
+      ctx.beginPath(); ctx.ellipse(cx + dx, cy + dy, rx, rx * 0.34, 0, 0, 6.29); ctx.fill();
+    }
+  }
+  // Birds: two loose skeins, wings flapping, crossing left to right.
+  ctx.strokeStyle = 'rgba(38,52,64,0.8)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (let flock = 0; flock < 2; flock++) {
+    const fx = ((time * (46 + flock * 17) + flock * 760) % (view.w + 420)) - 210;
+    const fy = 120 + flock * 210 + Math.sin(time * 0.5 + flock * 3) * 22;
+    for (let i = 0; i < 5; i++) {
+      const bx = fx - i * 34, by = fy + Math.abs(i - 2) * 13 + Math.sin(time * 2 + i) * 3;
+      const flap = Math.sin(time * 9 + i * 1.3 + flock) * 7;
+      ctx.beginPath();
+      ctx.moveTo(bx - 13, by - flap); ctx.quadraticCurveTo(bx - 4, by + 3, bx, by);
+      ctx.quadraticCurveTo(bx + 4, by + 3, bx + 13, by - flap);
+      ctx.stroke();
+    }
+  }
+  // Pollen / fireflies drifting on the breeze.
+  const duskGlow = Math.max(0, Math.sin((state.dayT - 0.6) * 6.283));
+  for (let i = 0; i < 34; i++) {
+    const seed = i * 137.5;
+    const px = (seed * 7 + time * (16 + (i % 5) * 6)) % view.w;
+    const py = (seed * 3.1) % view.h + Math.sin(time * 1.4 + seed) * 18;
+    const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(time * 2.2 + seed));
+    ctx.fillStyle = duskGlow > 0.35
+      ? `rgba(255,224,130,${(0.85 * twinkle).toFixed(3)})`
+      : `rgba(255,250,220,${(0.5 * twinkle).toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(px, py, duskGlow > 0.35 ? 2.8 : 2, 0, 6.29); ctx.fill();
+  }
+}
+
 // One frame of the vale. state carries camera, player, scatter and time.
 export function drawWorld(ctx, view, state) {
   const { camX, camY, time } = state;
@@ -482,8 +622,9 @@ export function drawWorld(ctx, view, state) {
     if (!inView(npc.x, npc.y)) continue;
     solids.push({
       y: npc.y, draw: () => {
-        drawPerson(ctx, npc.x, npc.y, { color: npc.color, hat: npc.hat, face: npc.face || 1, walk: npc.walk || 0 });
-        if (state.questTargetId === npc.id) drawQuestMark(ctx, npc.x, npc.y - 104, time);
+        drawPerson(ctx, npc.x, npc.y, { color: npc.color, hat: npc.hat, face: npc.face || 1, walk: npc.walk || 0, scale: 1.06 });
+        drawNameTag(ctx, npc.x, npc.y - 102, npc.name.replace(/ the .*/, ''));
+        if (state.questTargetId === npc.id) drawQuestMark(ctx, npc.x + 52, npc.y - 104, time);
       },
     });
   }
@@ -498,11 +639,11 @@ export function drawWorld(ctx, view, state) {
       if (p.riding) {
         drawTrike(ctx, p.x, p.y, p.angle, p.speed, time);
         drawPerson(ctx, p.x - Math.cos(p.angle) * 4, p.y - 16, {
-          color: '#e4572e', hat: '#2a9d8f', face: Math.cos(p.angle) >= 0 ? 1 : -1, walk: 0, scarf: '#f2c14e', scale: 0.95,
+          color: '#e4572e', hat: '#2a9d8f', face: Math.cos(p.angle) >= 0 ? 1 : -1, walk: 0, scarf: '#f2c14e', scale: 1.02, satchel: true,
         });
       } else {
         drawPerson(ctx, p.x, p.y, {
-          color: '#e4572e', hat: '#2a9d8f', face: p.face, walk: p.walk, scarf: '#f2c14e',
+          color: '#e4572e', hat: '#2a9d8f', face: p.face, walk: p.walk, scarf: '#f2c14e', scale: 1.14, satchel: true,
         });
         if (p.swingT > 0) drawSwordSwing(ctx, p, time);
       }
@@ -510,6 +651,19 @@ export function drawWorld(ctx, view, state) {
   });
   solids.sort((a, b) => a.y - b.y);
   for (const s of solids) s.draw();
+
+  // Way-signs name each landmark in-world; lanterns glow harder at dusk.
+  const SIGN_OFFSETS = {
+    clocktower: [150, 78], windmill: [-150, 96], lighthouse: [-140, 104],
+    shrine: [-196, 66], observatory: [150, 84], arch: [-150, 66], falls: [-196, 92],
+  };
+  for (const lm of LANDMARKS) {
+    const off = SIGN_OFFSETS[lm.kind];
+    if (!off || !inView(lm.x + off[0], lm.y + off[1], 220)) continue;
+    drawWaySign(ctx, lm.x + off[0], lm.y + off[1], lm.name.replace(/^(Lanternwick|Old Bram|Lake Lumen|Starwatch) /, ''));
+  }
+  const lanternGlow = 0.35 + Math.max(0, Math.sin((state.dayT - 0.6) * 6.283)) * 0.85;
+  for (const [lx, ly] of LANTERNS) if (inView(lx, ly, 120)) drawLantern(ctx, lx, ly, time, lanternGlow);
 
   // Pickups glow above the ground.
   for (const seed of sc.seeds) if (!seed.taken && inView(seed.x, seed.y, 80)) drawPickup(ctx, seed.x, seed.y, 'seed', time);
@@ -548,6 +702,8 @@ export function drawWorld(ctx, view, state) {
     ctx.stroke();
   }
   ctx.restore();
+
+  drawAmbientLife(ctx, view, state);
 
   // Day/night tint + vignette.
   const dusk = Math.max(0, Math.sin((state.dayT - 0.62) * 6.283)) ;
