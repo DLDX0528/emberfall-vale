@@ -47,6 +47,12 @@ every sprite is drawn in code and every sound is synthesized live.
   and a running count in the HUD. Exploration itself is a collectible,
   alongside the moonpetals. Scarecrows (one with a crow) guard the wheat,
   hay bales dot the stubble and split-rail fences edge the fields.
+- Ember the courier cat trots at your heel on foot and rides in the
+  trike crate, teal scarf flying. Lanternwick is dressing for the
+  festival: striped market stalls at the village gates, a ribboned
+  maypole on the green, prayer flags and worn stone steps at the
+  shrine, reed beds fringing the Ember River and fish leaping in
+  silver arcs where the road crosses it.
 
 ## Layout
 
