@@ -35,6 +35,7 @@ const state = {
   },
   trike: { x: 730, y: 1590, angle: -0.4 },
   quest: 0, seeds: 0, petals: 0, spritesCleared: 0,
+  discovered: ['clocktower'], // landmark discovery: explore to fill the map
   questTarget: null, questTargetId: null,
   particles: [], toast: '', toastT: 0, dialogue: null, dialogueNpc: null,
   mapOpen: false, titleT: 4.6, festivalT: 0,
@@ -310,6 +311,17 @@ function updateWorld(dt) {
       }
     }
   }
+  // Landmark discovery: coming within sight of a place names it on your
+  // map forever — exploration itself is a collectible, 8 places in all.
+  for (const lm of LANDMARKS) {
+    if (state.discovered.includes(lm.id)) continue;
+    if (Math.hypot(lm.x - p.x, lm.y - p.y) < 300) {
+      state.discovered.push(lm.id);
+      toast(`📍 Discovered: ${lm.name} (${state.discovered.length} / ${LANDMARKS.length})`);
+      burst(lm.x, lm.y - 90, '#ffd166', 34, 210, 1.2, 3.8);
+      sfx('quest');
+    }
+  }
   // Butterflies wander the meadows.
   for (const b of scatter.butterflies) {
     b.x += Math.cos(state.time * 0.6 + b.phase) * 34 * dt;
@@ -346,17 +358,20 @@ function stageShot(name) {
   state.titleT = 0;
   if (name === 'cover') {
     state.quest = 2; state.seeds = 3; state.petals = 4; state.dayT = 0.37;
-    p.x = 596; p.y = 1588; p.angle = -0.5; p.face = 1; p.walk = 2.2; p.riding = false;
-    state.trike = { x: 706, y: 1552, angle: -0.18 };
+    state.discovered = ['clocktower', 'windmill'];
+    p.x = 606; p.y = 1554; p.angle = -0.5; p.face = 1; p.walk = 2.2; p.riding = false;
+    state.trike = { x: 718, y: 1546, angle: -0.18 };
     state.shotCamY = 990;
     toast('Quest updated: deliver the seeds to Old Bram at the windmill');
   } else if (name === 'map') {
     state.quest = 3; state.seeds = 3; state.petals = 6; state.dayT = 0.4;
+    state.discovered = ['clocktower', 'windmill', 'bridge', 'observatory'];
     p.x = 1330; p.y = 1240; p.angle = 0.2; p.riding = true;
     state.trike = { x: p.x, y: p.y, angle: 0.2 };
     state.mapOpen = true;
   } else if (name === 'vehicle') {
     state.quest = 3; state.seeds = 3; state.petals = 7; state.dayT = 0.44;
+    state.discovered = ['clocktower', 'windmill', 'bridge', 'observatory'];
     p.x = 2130; p.y = 1212; p.angle = 0.04; p.riding = true; p.speed = 430;
     state.trike = { x: p.x, y: p.y, angle: 0.04 };
     toast('Crossing Stone Bridge — the lighthouse is east');
@@ -368,6 +383,7 @@ function stageShot(name) {
     }
   } else if (name === 'shrine') {
     state.quest = 4; state.seeds = 3; state.petals = 9; state.dayT = 0.72; state.spritesCleared = 1;
+    state.discovered = ['clocktower', 'windmill', 'bridge', 'lighthouse', 'shrine', 'observatory'];
     p.x = 2608; p.y = 512; p.angle = -0.7; p.face = 1; p.riding = false; p.swingT = 0.17; p.aim = -0.55;
     state.trike = { x: 2342, y: 442, angle: 0.12 };
     state.shotCamY = 96;

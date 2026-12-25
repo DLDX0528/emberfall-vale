@@ -61,6 +61,16 @@ export function buildGround() {
   field(560, 2050, 300, 190, '#8a6a48', 'rgba(110,82,52,0.9)');
   field(1080, 1480, 320, 200, '#6fa653', 'rgba(80,130,60,0.85)');
   field(1520, 1320, 280, 180, '#e3c169', 'rgba(190,150,70,0.55)');
+  // Split-rail fences along the field edges.
+  g.strokeStyle = 'rgba(122,79,51,0.9)'; g.lineWidth = 4 * GROUND_SCALE; g.lineCap = 'round';
+  for (const [fx, fy, fw, fh] of [[180, 1860, 330, 210], [560, 2050, 300, 190], [1080, 1480, 320, 200], [1520, 1320, 280, 180]]) {
+    for (let px = fx; px <= fx + fw; px += 46) {
+      g.beginPath(); g.moveTo(px * GROUND_SCALE, fy * GROUND_SCALE - 6); g.lineTo(px * GROUND_SCALE, fy * GROUND_SCALE + 6); g.stroke();
+      g.beginPath(); g.moveTo(px * GROUND_SCALE, (fy + fh) * GROUND_SCALE - 6); g.lineTo(px * GROUND_SCALE, (fy + fh) * GROUND_SCALE + 6); g.stroke();
+    }
+    g.beginPath(); g.moveTo(fx * GROUND_SCALE, fy * GROUND_SCALE); g.lineTo((fx + fw) * GROUND_SCALE, fy * GROUND_SCALE); g.stroke();
+    g.beginPath(); g.moveTo(fx * GROUND_SCALE, (fy + fh) * GROUND_SCALE); g.lineTo((fx + fw) * GROUND_SCALE, (fy + fh) * GROUND_SCALE); g.stroke();
+  }
   // Dune ridges combed across the desert, and speckle texture everywhere:
   // grass flecks, forest-floor dots, snow sparkle, desert pebbles.
   g.strokeStyle = 'rgba(196,152,84,0.55)'; g.lineWidth = 7 * GROUND_SCALE; g.lineCap = 'round';
@@ -605,6 +615,47 @@ export function drawDuck(ctx, x, y, time, phase) {
   ctx.beginPath(); ctx.arc(x + face * 16, y - 11, 1.6, 0, 6.29); ctx.fill();
 }
 
+// Scarecrows guard the wheat and hay bales dot the stubble: the fields
+// are worked land, not coloured rectangles.
+export function drawScarecrow(ctx, x, y, time) {
+  shadow(ctx, x, y + 4, 20);
+  const sway = Math.sin(time * 1.6 + x * 0.01) * 3;
+  ctx.strokeStyle = '#7a4f33'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 72); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 34, y - 52 + sway * 0.4); ctx.lineTo(x + 34, y - 56 - sway * 0.4); ctx.stroke();
+  ctx.fillStyle = '#5b8e7d';
+  ctx.beginPath();
+  ctx.moveTo(x - 13, y - 8); ctx.lineTo(x - 10, y - 58); ctx.lineTo(x + 10, y - 58); ctx.lineTo(x + 13, y - 8);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#e3c169'; ctx.lineWidth = 3;
+  for (const dx of [-30, -18, 18, 30]) {
+    ctx.beginPath(); ctx.moveTo(x + dx, y - 54); ctx.lineTo(x + dx + sway * 0.5, y - 38); ctx.stroke();
+  }
+  ctx.fillStyle = '#f2c49b'; ctx.beginPath(); ctx.arc(x, y - 70, 11, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#e8c98a';
+  ctx.beginPath(); ctx.ellipse(x, y - 79, 19, 5, 0, 0, 6.29); ctx.fill();
+  ctx.fillRect(x - 10, y - 92, 20, 13);
+  ctx.fillStyle = '#33241c';
+  ctx.beginPath(); ctx.arc(x - 4, y - 71, 1.7, 0, 6.29); ctx.arc(x + 4, y - 71, 1.7, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = '#8a5a44'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, y - 66, 5, 0.3, 2.8); ctx.stroke();
+  // A crow rides one arm, unbothered.
+  ctx.fillStyle = '#2e2a3a';
+  ctx.beginPath(); ctx.ellipse(x + 30, y - 64 - sway * 0.4, 10, 6.5, -0.3, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 39, y - 70 - sway * 0.4, 5, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#f2a03d';
+  ctx.beginPath(); ctx.moveTo(x + 43, y - 71 - sway * 0.4); ctx.lineTo(x + 50, y - 69 - sway * 0.4); ctx.lineTo(x + 43, y - 67 - sway * 0.4); ctx.closePath(); ctx.fill();
+}
+
+export function drawHayBale(ctx, x, y) {
+  shadow(ctx, x, y + 8, 26);
+  ctx.fillStyle = '#e3c169'; ctx.beginPath(); ctx.arc(x, y - 8, 21, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = '#c49a45'; ctx.lineWidth = 3;
+  for (const r of [15, 9, 4]) { ctx.beginPath(); ctx.arc(x, y - 8, r, 0, 6.29); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(150,110,50,0.8)'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(x - 19, y - 18); ctx.lineTo(x + 19, y + 2); ctx.stroke();
+}
+
 // Festival lanterns ring the plaza and guard both ends of Stone Bridge.
 // Their glow is faint at noon and blooms at dusk, so the vale's day cycle
 // is visible in every screenshot, not just in the clock.
@@ -773,6 +824,12 @@ export function drawWorld(ctx, view, state) {
     if (inView(dx, dy)) solids.push({ y: dy, draw: () => drawDuck(ctx, dx, dy, time, d.phase) });
   }
   HOUSES.forEach(([x, y, style]) => { if (inView(x, y, 220)) solids.push({ y: y + 34, draw: () => drawHouse(ctx, x, y, style, time) }); });
+  for (const [x, y] of [[1640, 1420], [340, 1960], [1220, 1570]]) {
+    if (inView(x, y, 160)) solids.push({ y, draw: () => drawScarecrow(ctx, x, y, time) });
+  }
+  for (const [x, y] of [[1570, 1470], [1740, 1380], [260, 2020], [440, 1920], [1705, 1465]]) {
+    if (inView(x, y, 120)) solids.push({ y, draw: () => drawHayBale(ctx, x, y) });
+  }
   for (const lm of LANDMARKS) {
     if (lm.kind === 'bridge') continue;
     if (inView(lm.x, lm.y, 420)) solids.push({ y: lm.y + 60, draw: () => drawLandmark(ctx, lm, time, state) });

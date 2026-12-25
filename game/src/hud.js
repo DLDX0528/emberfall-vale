@@ -2,7 +2,7 @@
 // gold courier route, the full-screen map (M), dialogue and title cards.
 // Everything is drawn big and readable: the vale should explain itself
 // at a glance, even shrunk to a thumbnail.
-import { WORLD, RIVER, LAKE, ROADS, LANDMARKS, QUESTS } from './world.js';
+import { WORLD, RIVER, LAKE, ROADS, LANDMARKS, HOUSES, QUESTS } from './world.js';
 
 const INK = '#fff8e7';
 const PANEL = 'rgba(24,32,38,0.78)';
@@ -38,6 +38,19 @@ function drawValeMini(ctx, x, y, w, h, state, labels) {
   blob(330, 760, 560, 620, '#4e7d43'); // western forest
   blob(3000, 380, 760, 560, '#55795a'); // pine hills
   blob(3450, 1750, 620, 1050, '#e8c98a'); // eastern desert
+  // Meadow clearings break the forest blobs into painted woodland, and
+  // the farmed fields show as gold/green patches by village and mill.
+  blob(240, 980, 300, 260, '#6da354'); blob(560, 520, 260, 220, '#639a4e');
+  blob(2760, 620, 320, 240, '#6b9a5e');
+  if (labels) {
+    for (const [fx, fy, fw, fh, fc] of [[180, 1860, 330, 210, '#e3c169'], [560, 2050, 300, 190, '#a07a4e'],
+      [1080, 1480, 320, 200, '#8fbf6a'], [1520, 1320, 280, 180, '#e3c169']]) {
+      ctx.fillStyle = fc;
+      ctx.fillRect(x + fx * sx, y + fy * sy, fw * sx, fh * sy);
+      ctx.strokeStyle = 'rgba(122,90,55,0.7)'; ctx.lineWidth = 1.4;
+      ctx.strokeRect(x + fx * sx, y + fy * sy, fw * sx, fh * sy);
+    }
+  }
   // River + lake.
   ctx.strokeStyle = '#57a8cc'; ctx.lineWidth = Math.max(3, 90 * sx); ctx.lineCap = 'round';
   ctx.beginPath();
@@ -93,11 +106,18 @@ function drawValeMini(ctx, x, y, w, h, state, labels) {
       const dx = x + (3120 + (i % 3) * 170) * sx, dy = y + (700 + i * 260) * sy;
       ctx.beginPath(); ctx.arc(dx, dy, 42 * sx + 10, 3.4, 6.0); ctx.stroke();
     }
-    for (const [hx, hy] of [[430, 1420], [520, 1560], [760, 1460], [840, 1600], [470, 1680], [700, 1720], [900, 1420], [360, 1580]]) {
-      ctx.fillStyle = '#c2503c';
-      ctx.fillRect(x + hx * sx - 5, y + hy * sy - 5, 10, 10);
-      ctx.strokeStyle = '#fff8e7'; ctx.lineWidth = 1.2;
-      ctx.strokeRect(x + hx * sx - 5, y + hy * sy - 5, 10, 10);
+    // Wave ticks on Lake Lumen, then every house in the vale as a tiny
+    // roofed cottage — villages, hamlet, shore and desert outpost alike.
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    for (const [wx, wy] of [[1320, 2180], [1560, 2320], [1800, 2190], [1440, 2380], [1700, 2360]]) {
+      ctx.beginPath();
+      ctx.arc(x + wx * sx, y + wy * sy, 9, 3.5, 5.9); ctx.stroke();
+    }
+    for (const [hx, hy, hs] of HOUSES) {
+      const cx = x + hx * sx, cy = y + hy * sy;
+      ctx.fillStyle = '#f3e5c8'; ctx.fillRect(cx - 5, cy - 1, 10, 7);
+      ctx.fillStyle = ['#c2503c', '#3e6fb0', '#e08a3c'][hs];
+      ctx.beginPath(); ctx.moveTo(cx - 7, cy - 1); ctx.lineTo(cx, cy - 9); ctx.lineTo(cx + 7, cy - 1); ctx.closePath(); ctx.fill();
     }
   }
   // The whole courier route, faint under the bright current leg: village,
@@ -126,11 +146,17 @@ function drawValeMini(ctx, x, y, w, h, state, labels) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('!', qx, qy + 1);
   }
-  // Landmarks.
+  // Landmarks: gold once discovered on foot, pale while still a rumour.
   for (const lm of LANDMARKS) {
     const lx = x + lm.x * sx, ly = y + lm.y * sy;
-    ctx.fillStyle = '#fff8e7'; ctx.strokeStyle = '#5a4632'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(lx, ly, labels ? 6 : 4, 0, 6.29); ctx.fill(); ctx.stroke();
+    const found = (state.discovered || []).includes(lm.id);
+    ctx.fillStyle = found ? '#ffd166' : 'rgba(255,248,231,0.75)';
+    ctx.strokeStyle = '#5a4632'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(lx, ly, labels ? 6.5 : 4, 0, 6.29); ctx.fill(); ctx.stroke();
+    if (found && labels) {
+      ctx.strokeStyle = 'rgba(255,209,102,0.85)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(lx, ly, 11, 0, 6.29); ctx.stroke();
+    }
     if (labels) {
       ctx.font = 'bold 16px Georgia, serif'; ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(20,28,34,0.85)';
@@ -185,10 +211,11 @@ export function drawHud(ctx, view, state) {
   }
   // Hearts, stamina, satchel, top-left under the quest.
   for (let i = 0; i < 5; i++) heart(ctx, 40 + i * 34, 164, i < p.hp);
-  panel(ctx, 18, 182, 250, 64);
+  panel(ctx, 18, 182, 250, 90);
   ctx.fillStyle = INK; ctx.font = 'bold 17px Georgia, serif';
   ctx.fillText(`🔥 Ember seeds  ${state.seeds} / 3`, 34, 208);
   ctx.fillText(`🌸 Moonpetals  ${state.petals} / 12`, 34, 234);
+  ctx.fillText(`📍 Landmarks  ${(state.discovered || []).length} / ${LANDMARKS.length}`, 34, 260);
   // Compass, top-centre.
   const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
   const heading = dirs[Math.round(((p.angle + 1.571) / 6.283 * 8 + 8) % 8)];
@@ -293,7 +320,7 @@ function drawFullMap(ctx, view, state) {
   ctx.fillText('🗺  EMBERFALL VALE — the whole world, one route', view.w / 2, y - 14);
   drawValeMini(ctx, x, y, w, h, state, true);
   ctx.fillStyle = INK; ctx.font = 'bold 18px Georgia, serif';
-  ctx.fillText('Gold dashes = your courier route · ! = quest · ▲ = you · M or Esc to close', view.w / 2, y + h + 38);
+  ctx.fillText(`Gold dashes = your courier route · ! = quest · ▲ = you · 📍 ${(state.discovered || []).length} / ${LANDMARKS.length} landmarks found · M or Esc to close`, view.w / 2, y + h + 38);
 }
 
 function drawTitle(ctx, view, state) {
