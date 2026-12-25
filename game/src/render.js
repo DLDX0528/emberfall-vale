@@ -339,6 +339,32 @@ export function drawLandmark(ctx, lm, time, state) {
       ctx.fillStyle = '#ffe9a3';
       ctx.beginPath(); ctx.ellipse(lx, y - 76, 4.5, 7.5, 0, 0, 6.29); ctx.fill();
     }
+    // Prayer flags strung from the beam to both pillars, and worn stone
+    // steps climbing to the crystal: pilgrims come here, not just sprites.
+    const flagColors = ['#3e6fb0', '#fff6e3', '#e4572e', '#4c8f42', '#f2c14e'];
+    for (const dir of [-1, 1]) {
+      ctx.strokeStyle = 'rgba(90,70,50,0.75)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x, y - 118);
+      ctx.quadraticCurveTo(x + dir * 58, y - 88, x + dir * 104, y - 104);
+      ctx.stroke();
+      for (let i = 1; i < 7; i++) {
+        const t = i / 7;
+        const fx = x + dir * 104 * t;
+        const fy = y - 118 + 30 * Math.sin(t * 3.14) - 14 * t + Math.sin(time * 3 + i * 1.4 + dir) * 2;
+        ctx.fillStyle = flagColors[i % flagColors.length];
+        ctx.beginPath();
+        ctx.moveTo(fx - 7, fy); ctx.lineTo(fx + 7, fy);
+        ctx.lineTo(fx + 5, fy + 15); ctx.lineTo(fx - 5, fy + 15);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+    for (let step = 0; step < 3; step++) {
+      ctx.fillStyle = ['#b8c6cc', '#a9bcc4', '#9aadb8'][step];
+      ctx.beginPath();
+      ctx.ellipse(x, y + 52 + step * 15, 66 - step * 13, 12, 0, 0, 6.29);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(90,110,120,0.55)'; ctx.lineWidth = 2; ctx.stroke();
+    }
   } else if (lm.kind === 'observatory') {
     shadow(ctx, x, y + 58, 92);
     ctx.fillStyle = '#e6ddf0'; ctx.fillRect(x - 62, y - 30, 124, 88);
@@ -751,6 +777,214 @@ export function drawAmbientLife(ctx, view, state) {
   }
 }
 
+// Ember the courier cat: a small orange companion who trots at your heel
+// on foot and rides in the trike crate, teal scarf flying. She makes the
+// crossing feel shared, not solo.
+export function drawCat(ctx, cat, time) {
+  const face = cat.face || 1;
+  const trot = cat.moving ? Math.sin(cat.walk) : 0;
+  const bob = cat.moving ? Math.abs(Math.sin(cat.walk)) * 3 : Math.sin(time * 2.2) * 0.8;
+  shadow(ctx, cat.x, cat.y + 4, 17);
+  ctx.save(); ctx.translate(cat.x, cat.y - bob); ctx.scale(face, 1);
+  // Tail, wagging high.
+  ctx.strokeStyle = '#e08a3c'; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-14, -12);
+  ctx.quadraticCurveTo(-26, -22, -22 + Math.sin(time * 5.2) * 5, -36);
+  ctx.stroke();
+  ctx.strokeStyle = '#b5651d'; ctx.lineWidth = 5.5;
+  ctx.beginPath(); ctx.moveTo(-23 + Math.sin(time * 5.2) * 4, -32);
+  ctx.lineTo(-22 + Math.sin(time * 5.2) * 5, -36); ctx.stroke();
+  // Legs trot in diagonal pairs; tucked when sitting in the crate.
+  ctx.strokeStyle = '#d97e33'; ctx.lineWidth = 5;
+  if (cat.sitting) {
+    ctx.beginPath(); ctx.moveTo(8, -6); ctx.lineTo(14, 0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(2, -6); ctx.lineTo(7, 0); ctx.stroke();
+  } else {
+    for (const [lx, ph] of [[-10, 0], [-4, 3.14], [8, 3.14], [13, 0]]) {
+      ctx.beginPath(); ctx.moveTo(lx, -8);
+      ctx.lineTo(lx + Math.sin(cat.walk + ph) * (cat.moving ? 6 : 0), 1); ctx.stroke();
+    }
+  }
+  // Body with tabby stripes and a cream chest.
+  ctx.fillStyle = '#f0a04b';
+  ctx.beginPath(); ctx.ellipse(0, -14, 19, 11.5, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#fdf3e0';
+  ctx.beginPath(); ctx.ellipse(11, -11, 8, 7.5, 0, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = 'rgba(181,101,29,0.85)'; ctx.lineWidth = 3;
+  for (const sx of [-9, -2, 5]) {
+    ctx.beginPath(); ctx.moveTo(sx, -24); ctx.quadraticCurveTo(sx + 2, -16, sx, -9); ctx.stroke();
+  }
+  // Head, ears, whiskers, teal scarf to match the courier.
+  ctx.fillStyle = '#f0a04b';
+  ctx.beginPath(); ctx.arc(17, -24, 10.5, 0, 6.29); ctx.fill();
+  for (const ex of [10, 21]) {
+    ctx.beginPath(); ctx.moveTo(ex - 4, -31); ctx.lineTo(ex, -41); ctx.lineTo(ex + 5, -30); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffcfd6';
+    ctx.beginPath(); ctx.moveTo(ex - 1.6, -32); ctx.lineTo(ex + 0.4, -37.5); ctx.lineTo(ex + 3, -31); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#f0a04b';
+  }
+  ctx.fillStyle = '#33241c';
+  ctx.beginPath(); ctx.arc(21, -25, 1.9, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#e4572e';
+  ctx.beginPath(); ctx.moveTo(26.5, -21); ctx.lineTo(29.5, -20); ctx.lineTo(26.5, -18.6); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.3;
+  for (const wy of [-21, -18.5]) {
+    ctx.beginPath(); ctx.moveTo(24, wy); ctx.lineTo(34, wy - 1.5); ctx.stroke();
+  }
+  ctx.strokeStyle = '#2a9d8f'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(8, -17); ctx.quadraticCurveTo(13, -13, 19, -16); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(9, -15);
+  ctx.quadraticCurveTo(2 - Math.sin(time * 6) * 3, -10, -2 - Math.sin(time * 6) * 4, -4);
+  ctx.stroke();
+  ctx.restore();
+  if (!cat.sitting) drawNameTag(ctx, cat.x, cat.y - 58, 'Ember 🐾');
+}
+
+// Festival market stalls at the village gates: striped awnings, crates of
+// produce and hanging lanterns — Lanternwick is dressing for tonight.
+export function drawMarketStall(ctx, x, y, awning, goods, time) {
+  shadow(ctx, x, y + 26, 62);
+  ctx.strokeStyle = '#7a4f33'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  for (const dx of [-46, 46]) {
+    ctx.beginPath(); ctx.moveTo(x + dx, y + 24); ctx.lineTo(x + dx, y - 46); ctx.stroke();
+  }
+  // Counter and crates.
+  ctx.fillStyle = '#a9743f'; ctx.fillRect(x - 52, y - 6, 104, 30);
+  ctx.fillStyle = '#8a5f2c'; ctx.fillRect(x - 52, y - 6, 104, 7);
+  ctx.strokeStyle = 'rgba(90,60,35,0.7)'; ctx.lineWidth = 2;
+  for (const dx of [-26, 0, 26]) {
+    ctx.beginPath(); ctx.moveTo(x + dx, y + 1); ctx.lineTo(x + dx, y + 24); ctx.stroke();
+  }
+  // Goods: heaped rounds in three crates.
+  goods.forEach((color, ci) => {
+    const cx = x - 34 + ci * 34;
+    ctx.fillStyle = '#c98f4e'; ctx.fillRect(cx - 15, y - 16, 30, 12);
+    ctx.fillStyle = color;
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath();
+      ctx.arc(cx - 10 + (i % 3) * 10, y - 18 - Math.floor(i / 3) * 7, 5.6, 0, 6.29);
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.beginPath(); ctx.arc(cx - 4, y - 24, 2, 0, 6.29); ctx.fill();
+  });
+  // Striped awning with a scalloped hem, swaying a breath.
+  const sway = Math.sin(time * 1.8 + x * 0.02) * 2;
+  for (let i = 0; i < 7; i++) {
+    ctx.fillStyle = i % 2 ? '#fff6e3' : awning;
+    const ax = x - 62 + i * 18;
+    ctx.beginPath();
+    ctx.moveTo(ax, y - 44); ctx.lineTo(ax + 12, y - 72 + sway); ctx.lineTo(ax + 30, y - 72 + sway);
+    ctx.lineTo(ax + 18, y - 44); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(ax + 9, y - 44, 9, 0, 3.14); ctx.fill();
+  }
+  // Paper lanterns under the awning corners.
+  for (const dx of [-48, 48]) {
+    ctx.fillStyle = '#ff9f43';
+    ctx.beginPath(); ctx.ellipse(x + dx, y - 34, 7, 9, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = '#ffe9a3';
+    ctx.beginPath(); ctx.ellipse(x + dx, y - 34, 3.6, 5.6, 0, 0, 6.29); ctx.fill();
+  }
+}
+
+// The maypole on the plaza: ribbons stream from its crown, ready for the
+// Festival of Embers dance.
+export function drawMaypole(ctx, x, y, time) {
+  shadow(ctx, x, y + 6, 30);
+  ctx.fillStyle = '#c9b995';
+  ctx.beginPath(); ctx.ellipse(x, y + 4, 34, 11, 0, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = '#7a4f33'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 128); ctx.stroke();
+  const colors = ['#e4572e', '#f2c14e', '#2a9d8f', '#ff8fab', '#3e6fb0', '#c77dff'];
+  colors.forEach((color, i) => {
+    const a = (i / colors.length) * 6.283 + Math.sin(time * 0.7) * 0.08;
+    const ex = x + Math.cos(a) * 47, ey = y - 56 + Math.sin(a) * 12;
+    ctx.strokeStyle = color; ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.moveTo(x, y - 122);
+    ctx.quadraticCurveTo(x + Math.cos(a) * 34, y - 92 + Math.sin(time * 2.4 + i * 1.7) * 5, ex, ey);
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.moveTo(ex - 6, ey); ctx.lineTo(ex + 6, ey); ctx.lineTo(ex, ey + 13); ctx.closePath(); ctx.fill();
+  });
+  // Wreath and ember orb at the crown.
+  ctx.strokeStyle = '#4c8f42'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(x, y - 118, 17, 0, 6.29); ctx.stroke();
+  ctx.fillStyle = '#ff8fab';
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * 6.283;
+    ctx.beginPath(); ctx.arc(x + Math.cos(a) * 17, y - 118 + Math.sin(a) * 17, 3.6, 0, 6.29); ctx.fill();
+  }
+  const glow = ctx.createRadialGradient(x, y - 142, 2, x, y - 142, 30);
+  glow.addColorStop(0, 'rgba(255,190,100,0.9)'); glow.addColorStop(1, 'rgba(255,150,60,0)');
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y - 142, 30, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#ffb26b'; ctx.beginPath(); ctx.arc(x, y - 142, 8, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#fff1d6'; ctx.beginPath(); ctx.arc(x - 2, y - 145, 3, 0, 6.29); ctx.fill();
+}
+
+// Reed beds fringe the riverbanks and fish leap in silver arcs: the
+// Ember River is alive where the road crosses it.
+export function drawRiverLife(ctx, camX, camY, view, time) {
+  const inView = (x, y, m = 90) => x > camX - m && x < camX + view.w + m && y > camY - m && y < camY + view.h + m;
+  for (let seg = 0; seg < RIVER.length - 1; seg++) {
+    const [ax, ay] = RIVER[seg], [bx, by] = RIVER[seg + 1];
+    const len = Math.hypot(bx - ax, by - ay);
+    const nx = -(by - ay) / len, ny = (bx - ax) / len;
+    for (let d = 30; d < len; d += 64) {
+      const t = d / len;
+      for (const side of [-1, 1]) {
+        const seed = Math.sin(seg * 91.7 + d * 0.37 + side * 4.1) * 43758.5;
+        if (seed - Math.floor(seed) < 0.42) continue; // gaps keep it natural
+        const rx = ax + (bx - ax) * t + nx * side * 60;
+        const ry = ay + (by - ay) * t + ny * side * 60;
+        if (!inView(rx, ry)) continue;
+        const sway = Math.sin(time * 1.9 + rx * 0.03) * 3;
+        ctx.strokeStyle = 'rgba(62,124,66,0.9)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        for (let blade = -2; blade <= 2; blade++) {
+          ctx.beginPath(); ctx.moveTo(rx + blade * 5, ry);
+          ctx.quadraticCurveTo(rx + blade * 6 + sway, ry - 20, rx + blade * 8 + sway * 1.6, ry - 34 - Math.abs(blade) * -3);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#8a5a44';
+        ctx.beginPath(); ctx.ellipse(rx + sway * 1.6, ry - 38, 3.4, 8, sway * 0.04, 0, 6.29); ctx.fill();
+      }
+    }
+  }
+  // Leaping fish at fixed pools, each on its own slow cycle.
+  const pools = [[2110, 1010], [2265, 1415], [2010, 1760], [1470, 2210], [2070, 700]];
+  pools.forEach(([px, py], i) => {
+    if (!inView(px, py, 140)) return;
+    const cycle = (time * 0.14 + [0.1, 0.8, 0.45, 0.62, 0.25][i]) % 1;
+    // Splash rings where the fish left and will land.
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2.2;
+    for (const sx of [px - 34, px + 34]) {
+      ctx.beginPath();
+      ctx.ellipse(sx, py + 6, 12 + Math.sin(time * 3 + i) * 3, 4, 0, 0, 6.29);
+      ctx.stroke();
+    }
+    if (cycle > 0.22) return;
+    const t = cycle / 0.22;
+    const fx = px - 34 + t * 68;
+    const fy = py - Math.sin(t * 3.1416) * 46;
+    const tilt = Math.cos(t * 3.1416) * -0.9;
+    ctx.save(); ctx.translate(fx, fy); ctx.rotate(tilt);
+    ctx.fillStyle = '#bfe3f2';
+    ctx.beginPath(); ctx.ellipse(0, 0, 17, 6.5, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = '#7fb8d4';
+    ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-26, -8); ctx.lineTo(-26, 8); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-2, -5); ctx.lineTo(4, -12); ctx.lineTo(8, -4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ff8fab';
+    ctx.beginPath(); ctx.ellipse(2, 1, 10, 3, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = '#22303c'; ctx.beginPath(); ctx.arc(11, -2, 2, 0, 6.29); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (let drop = 0; drop < 5; drop++) {
+      ctx.beginPath();
+      ctx.arc(fx - 12 + drop * 6, fy + 8 + Math.sin(drop * 2.1 + time * 9) * 3, 2, 0, 6.29);
+      ctx.fill();
+    }
+  });
+}
+
 // One frame of the vale. state carries camera, player, scatter and time.
 export function drawWorld(ctx, view, state) {
   const { camX, camY, time } = state;
@@ -771,6 +1005,8 @@ export function drawWorld(ctx, view, state) {
     if (x < camX - 60 || x > camX + view.w + 60 || y < camY - 60 || y > camY + view.h + 60) continue;
     ctx.beginPath(); ctx.moveTo(x - 12, y); ctx.quadraticCurveTo(x, y - 5, x + 12, y); ctx.stroke();
   }
+
+  drawRiverLife(ctx, camX, camY, view, time);
 
   const inView = (x, y, m = 160) => x > camX - m && x < camX + view.w + m && y > camY - m && y < camY + view.h + m;
   const sc = state.scatter;
@@ -845,6 +1081,19 @@ export function drawWorld(ctx, view, state) {
     });
   }
   for (const s of sc.sprites) if (s.alive && inView(s.x, s.y)) solids.push({ y: s.y, draw: () => drawSprite(ctx, s, time) });
+  // Festival market at the village gates and the plaza maypole.
+  const stalls = [
+    [318, 1535, '#e4572e', ['#e4572e', '#f2c14e', '#ff8fab']],
+    [992, 1572, '#2a9d8f', ['#7fb069', '#f2c14e', '#c77dff']],
+    [1218, 1352, '#3e6fb0', ['#f2a03d', '#e4572e', '#7fb069']],
+  ];
+  for (const [sx, sy, awning, goods] of stalls) {
+    if (inView(sx, sy, 180)) solids.push({ y: sy + 24, draw: () => drawMarketStall(ctx, sx, sy, awning, goods, time) });
+  }
+  if (inView(312, 1352, 200)) solids.push({ y: 1352, draw: () => drawMaypole(ctx, 312, 1352, time) });
+  if (state.cat && inView(state.cat.x, state.cat.y, 120)) {
+    solids.push({ y: state.cat.y + 2, draw: () => drawCat(ctx, state.cat, time) });
+  }
 
   const p = state.player;
   if (!p.riding) {

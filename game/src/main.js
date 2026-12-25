@@ -34,6 +34,7 @@ const state = {
     riding: false, hp: 5, swingT: 0, aim: 0, hurtT: 0,
   },
   trike: { x: 730, y: 1590, angle: -0.4 },
+  cat: { x: 576, y: 1612, face: 1, walk: 0, moving: false, sitting: false }, // Ember, the courier cat
   quest: 0, seeds: 0, petals: 0, spritesCleared: 0,
   discovered: ['clocktower'], // landmark discovery: explore to fill the map
   questTarget: null, questTargetId: null,
@@ -322,6 +323,25 @@ function updateWorld(dt) {
       sfx('quest');
     }
   }
+  // Ember trots at the courier's heel, and rides in the trike crate.
+  {
+    const cat = state.cat;
+    const tx = p.riding ? p.x - Math.cos(p.angle) * 36 : p.x - Math.cos(p.angle) * 58 + 14;
+    const ty = p.riding ? p.y - Math.sin(p.angle) * 36 - 20 : p.y - Math.sin(p.angle) * 58 + 20;
+    const d = Math.hypot(tx - cat.x, ty - cat.y);
+    if (d > 460) { cat.x = tx; cat.y = ty; } // left behind: she finds you
+    cat.sitting = p.riding;
+    cat.moving = d > (p.riding ? 4 : 16);
+    if (cat.moving) {
+      const speed = Math.min(d * 3.2, p.riding ? 640 : 430);
+      cat.x += ((tx - cat.x) / d) * speed * dt;
+      cat.y += ((ty - cat.y) / d) * speed * dt;
+      cat.face = tx >= cat.x ? 1 : -1;
+      cat.walk += dt * speed * 0.055;
+    } else if (!p.riding) {
+      cat.face = p.x >= cat.x ? 1 : -1; // sit and watch the courier
+    }
+  }
   // Butterflies wander the meadows.
   for (const b of scatter.butterflies) {
     b.x += Math.cos(state.time * 0.6 + b.phase) * 34 * dt;
@@ -361,6 +381,7 @@ function stageShot(name) {
     state.discovered = ['clocktower', 'windmill'];
     p.x = 606; p.y = 1554; p.angle = -0.5; p.face = 1; p.walk = 2.2; p.riding = false;
     state.trike = { x: 718, y: 1546, angle: -0.18 };
+    state.cat = { x: 702, y: 1512, face: 1, walk: 1.4, moving: true, sitting: false };
     state.shotCamY = 990;
     toast('Quest updated: deliver the seeds to Old Bram at the windmill');
   } else if (name === 'map') {
@@ -374,6 +395,7 @@ function stageShot(name) {
     state.discovered = ['clocktower', 'windmill', 'bridge', 'observatory'];
     p.x = 2130; p.y = 1212; p.angle = 0.04; p.riding = true; p.speed = 430;
     state.trike = { x: p.x, y: p.y, angle: 0.04 };
+    state.cat = { x: p.x - 38, y: p.y - 22, face: 1, walk: 0, moving: false, sitting: true };
     toast('Crossing Stone Bridge — the lighthouse is east');
     for (let i = 0; i < 22; i++) {
       state.particles.push({
@@ -386,6 +408,7 @@ function stageShot(name) {
     state.discovered = ['clocktower', 'windmill', 'bridge', 'lighthouse', 'shrine', 'observatory'];
     p.x = 2608; p.y = 512; p.angle = -0.7; p.face = 1; p.riding = false; p.swingT = 0.17; p.aim = -0.55;
     state.trike = { x: 2342, y: 442, angle: 0.12 };
+    state.cat = { x: 2528, y: 556, face: 1, walk: 2.1, moving: false, sitting: false };
     state.shotCamY = 96;
     const shrineSprites = scatter.sprites.filter((s) => Math.hypot(s.homeX - 2680, s.homeY - 360) < 420);
     shrineSprites.forEach((s, i) => {
