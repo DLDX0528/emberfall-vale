@@ -42,6 +42,11 @@ every sprite is drawn in code and every sound is synthesized live.
   home) under the bright current leg, a compass rose, painted forests,
   snow peaks and dunes; off-screen quest targets ride the screen edge
   as a gold arrow with the distance.
+- Landmark discovery: ride within sight of any of the 8 named places and
+  it is discovered — a banner, a burst of embers, a gold ring on the map
+  and a running count in the HUD. Exploration itself is a collectible,
+  alongside the moonpetals. Scarecrows (one with a crow) guard the wheat,
+  hay bales dot the stubble and split-rail fences edge the fields.
 
 ## Layout
 
