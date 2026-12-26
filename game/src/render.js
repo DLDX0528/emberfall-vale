@@ -1125,6 +1125,213 @@ export function drawRiverLife(ctx, camX, camY, view, time) {
   });
 }
 
+// A fisher's rowboat drifts the Ember River below Stone Bridge (and a
+// second on Lake Lumen): bobbing hull, lantern at the bow, rod out over
+// lily pads, bobber rings spreading where the line lands.
+export function drawBoat(ctx, x, y, time, phase) {
+  const bob = Math.sin(time * 1.4 + phase) * 3;
+  const tilt = Math.sin(time * 0.9 + phase * 2) * 0.03;
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2.2;
+  for (let i = 0; i < 3; i++) {
+    const r = 52 + i * 22 + Math.sin(time * 1.8 + phase + i) * 4;
+    ctx.beginPath(); ctx.ellipse(x, y + 16, r, r * 0.24, 0, 0.25, 2.9); ctx.stroke();
+  }
+  drawPerson(ctx, x - 14, y + 2 + bob, {
+    color: '#2a9d8f', hat: '#f4f1de', face: 1, walk: 0, scale: 0.8,
+  });
+  ctx.save(); ctx.translate(x, y + bob); ctx.rotate(tilt);
+  // Hull with plank seams and a teal gunwale.
+  ctx.fillStyle = '#8a5f2c';
+  ctx.beginPath();
+  ctx.moveTo(-58, -8); ctx.quadraticCurveTo(-46, 16, -18, 20);
+  ctx.lineTo(34, 20); ctx.quadraticCurveTo(58, 12, 66, -10);
+  ctx.quadraticCurveTo(0, 2, -58, -8); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#a9743f';
+  ctx.beginPath();
+  ctx.moveTo(-58, -8); ctx.quadraticCurveTo(0, 4, 66, -10);
+  ctx.lineTo(60, -2); ctx.quadraticCurveTo(0, 10, -52, -1); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#1f7a72'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-58, -8); ctx.quadraticCurveTo(0, 4, 66, -10); ctx.stroke();
+  ctx.strokeStyle = 'rgba(90,60,35,0.65)'; ctx.lineWidth = 2;
+  for (const px of [-34, -8, 18, 42]) {
+    ctx.beginPath(); ctx.moveTo(px, 2); ctx.lineTo(px - 3, 17); ctx.stroke();
+  }
+  // Crate of the morning's catch and a resting oar.
+  ctx.fillStyle = '#c98f4e'; ctx.fillRect(-52, -16, 26, 13);
+  ctx.fillStyle = '#bfe3f2';
+  for (const fx of [-46, -37, -29]) {
+    ctx.beginPath(); ctx.ellipse(fx, -16, 6, 3, -0.4, 0, 6.29); ctx.fill();
+  }
+  ctx.strokeStyle = '#7a4f33'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(28, 8); ctx.lineTo(58, 26); ctx.stroke();
+  ctx.fillStyle = '#a9743f';
+  ctx.beginPath(); ctx.ellipse(62, 28, 10, 4.5, 0.6, 0, 6.29); ctx.fill();
+  // Bow lantern, lit for the festival run home.
+  ctx.strokeStyle = '#4a3b30'; ctx.lineWidth = 3.4;
+  ctx.beginPath(); ctx.moveTo(56, -8); ctx.lineTo(56, -34); ctx.stroke();
+  const halo = ctx.createRadialGradient(56, -40, 2, 56, -40, 30);
+  halo.addColorStop(0, 'rgba(255,205,110,0.75)'); halo.addColorStop(1, 'rgba(255,180,80,0)');
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(56, -40, 30, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#ff9f43';
+  ctx.beginPath(); ctx.ellipse(56, -40, 7.5, 9.5, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#ffe9a3';
+  ctx.beginPath(); ctx.ellipse(56, -40, 4, 6, 0, 0, 6.29); ctx.fill();
+  ctx.restore();
+  // Rod, line and bobber.
+  const tipX = x + 86, tipY = y - 72 + bob;
+  ctx.strokeStyle = '#5a4632'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x + 2, y - 34 + bob);
+  ctx.quadraticCurveTo(x + 48, y - 66 + bob, tipX, tipY); ctx.stroke();
+  const bobX = x + 104 + Math.sin(time * 1.1 + phase) * 4;
+  const bobY = y + 26 + Math.sin(time * 2.2 + phase) * 2;
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(tipX, tipY);
+  ctx.quadraticCurveTo(tipX + 16, (tipY + bobY) / 2, bobX, bobY); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(bobX, bobY + 3, 13 + Math.sin(time * 2.6 + phase) * 3, 4, 0, 0, 6.29);
+  ctx.stroke();
+  ctx.fillStyle = '#e4572e'; ctx.beginPath(); ctx.arc(bobX, bobY, 5, 3.14, 6.29); ctx.fill();
+  ctx.fillStyle = '#fff6e3'; ctx.beginPath(); ctx.arc(bobX, bobY, 5, 0, 3.14); ctx.fill();
+}
+
+// Lily pads with lotus blooms cluster in the slow water by the boats.
+export function drawLilyPad(ctx, x, y, s, bloom, time) {
+  const drift = Math.sin(time * 0.7 + x * 0.02) * 2;
+  ctx.fillStyle = '#4c9560';
+  ctx.beginPath();
+  ctx.moveTo(x + drift, y);
+  ctx.arc(x + drift, y, 17 * s, 0.5, 5.7);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(46,94,40,0.7)'; ctx.lineWidth = 1.8;
+  for (const a of [1.2, 2.4, 3.6, 4.8]) {
+    ctx.beginPath(); ctx.moveTo(x + drift, y);
+    ctx.lineTo(x + drift + Math.cos(a) * 15 * s, y + Math.sin(a) * 15 * s); ctx.stroke();
+  }
+  if (bloom) {
+    ctx.fillStyle = '#ff8fab';
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * 6.283 + 0.4;
+      ctx.beginPath();
+      ctx.ellipse(x + drift + Math.cos(a) * 6 * s, y - 3 + Math.sin(a) * 4 * s,
+        6 * s, 3.6 * s, a, 0, 6.29);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath(); ctx.arc(x + drift, y - 3, 3.4 * s, 0, 6.29); ctx.fill();
+  }
+}
+
+// Festival kites ride the vale breeze over the bridge meadow and the
+// shrine road: a child on the string, diamond sail dipping, bow tail
+// fluttering behind it.
+const KITES = [
+  { x: 1750, y: 1380, dx: 60, dy: -250, c1: '#e4572e', c2: '#f2c14e', phase: 0.8, coat: '#c77dff' },
+  { x: 3060, y: 735, dx: -158, dy: -278, c1: '#3e6fb0', c2: '#ff8fab', phase: 2.6, coat: '#e4572e' },
+  { x: 1180, y: 2050, dx: 142, dy: -272, c1: '#2a9d8f', c2: '#fff3d6', phase: 4.4, coat: '#f2c14e' },
+  { x: 330, y: 2060, dx: 150, dy: -280, c1: '#c77dff', c2: '#90e0ef', phase: 5.5, coat: '#2a9d8f' },
+];
+export function drawKite(ctx, k, time) {
+  const swayX = Math.sin(time * 0.55 + k.phase) * 30;
+  const dipY = Math.sin(time * 0.9 + k.phase * 2) * 14;
+  const kx = k.x + k.dx + swayX, ky = k.y + k.dy + dipY;
+  const tilt = Math.sin(time * 0.7 + k.phase) * 0.22 + (k.dx > 0 ? 0.14 : -0.14);
+  // Ground shadow sliding under the sail.
+  ctx.fillStyle = 'rgba(30,50,40,0.16)';
+  ctx.beginPath();
+  ctx.ellipse(kx + 36, k.y + 26, 34, 11, 0.3, 0, 6.29); ctx.fill();
+  // The child holding the string, spool in hand.
+  drawPerson(ctx, k.x, k.y, {
+    color: k.coat, hat: '#fff3d6', face: k.dx > 0 ? 1 : -1, walk: 0, scale: 0.72,
+  });
+  const handX = k.x + (k.dx > 0 ? 12 : -12), handY = k.y - 30;
+  ctx.strokeStyle = 'rgba(70,55,40,0.65)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(handX, handY);
+  ctx.quadraticCurveTo((handX + kx) / 2 + 24, (handY + ky) / 2 + 34, kx, ky + 30);
+  ctx.stroke();
+  ctx.fillStyle = '#a9743f'; ctx.fillRect(handX - 5, handY - 4, 10, 8);
+  // Diamond sail in two colours with crossed spars.
+  ctx.save(); ctx.translate(kx, ky); ctx.rotate(tilt);
+  ctx.fillStyle = k.c1;
+  ctx.beginPath();
+  ctx.moveTo(0, -46); ctx.lineTo(34, -6); ctx.lineTo(0, 40); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = k.c2;
+  ctx.beginPath();
+  ctx.moveTo(0, -46); ctx.lineTo(-34, -6); ctx.lineTo(0, 40); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.beginPath();
+  ctx.moveTo(0, -46); ctx.lineTo(13, -20); ctx.lineTo(0, 2); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(90,60,40,0.7)'; ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(0, -46); ctx.lineTo(0, 40);
+  ctx.moveTo(-34, -6); ctx.lineTo(34, -6);
+  ctx.stroke();
+  ctx.fillStyle = '#fff6e3'; ctx.beginPath(); ctx.arc(0, -6, 4.5, 0, 6.29); ctx.fill();
+  ctx.restore();
+  // Bow tail streaming and fluttering below the sail.
+  const tailColors = ['#e4572e', '#f2c14e', '#2a9d8f', '#ff8fab', '#3e6fb0'];
+  let tx = kx, ty = ky + 40;
+  ctx.strokeStyle = 'rgba(70,55,40,0.55)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(tx, ty);
+  const tailPts = [];
+  for (let i = 1; i <= 5; i++) {
+    const px = kx - (k.dx > 0 ? 1 : -1) * i * 13 + Math.sin(time * 2.6 + k.phase + i * 1.3) * 9;
+    const py = ky + 40 + i * 19;
+    tailPts.push([px, py]);
+    ctx.quadraticCurveTo(tx, ty + 12, px, py);
+    tx = px; ty = py;
+  }
+  ctx.stroke();
+  tailPts.forEach(([px, py], i) => {
+    ctx.fillStyle = tailColors[(i + Math.floor(k.phase)) % 5];
+    const flutter = Math.sin(time * 5 + i * 1.7 + k.phase) * 3;
+    ctx.beginPath();
+    ctx.moveTo(px, py); ctx.lineTo(px - 10, py - 5 + flutter); ctx.lineTo(px - 10, py + 6 + flutter);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(px, py); ctx.lineTo(px + 10, py - 5 - flutter); ctx.lineTo(px + 10, py + 6 - flutter);
+    ctx.closePath(); ctx.fill();
+  });
+}
+
+// Sky lanterns rise from every landmark as the light fades — faint
+// paper ghosts by day, a slow river of ember-light at dusk, rehearsing
+// for the Festival of Embers tonight.
+export function drawSkyLanterns(ctx, camX, camY, view, time, glow) {
+  const bases = [[620, 1500], [1330, 1120], [2150, 1210], [2680, 380], [2980, 1560], [1520, 1900]];
+  bases.forEach(([bx, by], bi) => {
+    for (let i = 0; i < 3; i++) {
+      const seed = bi * 3.7 + i * 1.93;
+      const rise = (time * 15 + seed * 113) % 280;
+      const x = bx + Math.sin(seed * 7) * 130 + rise * 0.32 + Math.sin(time * 0.8 + seed * 5) * 12;
+      const y = by - 96 - rise;
+      if (x < camX - 60 || x > camX + view.w + 60 || y < camY - 60 || y > camY + view.h + 60) continue;
+      const fade = Math.sin((rise / 280) * 3.1416);
+      const alpha = (0.16 + glow * 0.84) * fade;
+      if (alpha < 0.04) continue;
+      const s = 0.75 + (i % 3) * 0.22;
+      const halo = ctx.createRadialGradient(x, y, 2, x, y, 34 * s);
+      halo.addColorStop(0, `rgba(255,196,100,${(0.65 * alpha).toFixed(3)})`);
+      halo.addColorStop(1, 'rgba(255,170,80,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(x, y, 34 * s, 0, 6.29); ctx.fill();
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      ctx.rotate(Math.sin(time * 0.9 + seed * 4) * 0.08);
+      ctx.fillStyle = `rgba(255,${Math.round(150 + glow * 40)},80,${(0.92 * alpha).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(-8, -13); ctx.quadraticCurveTo(-13, 0, -9, 12);
+      ctx.lineTo(9, 12); ctx.quadraticCurveTo(13, 0, 8, -13);
+      ctx.quadraticCurveTo(0, -17, -8, -13);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = `rgba(255,240,200,${(0.95 * alpha).toFixed(3)})`;
+      ctx.beginPath(); ctx.ellipse(0, 4, 4.2, 6, 0, 0, 6.29); ctx.fill();
+      ctx.strokeStyle = `rgba(160,80,30,${(0.8 * alpha).toFixed(3)})`; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-9, 12); ctx.lineTo(9, 12); ctx.stroke();
+      ctx.restore();
+    }
+  });
+}
+
 // One frame of the vale. state carries camera, player, scatter and time.
 export function drawWorld(ctx, view, state) {
   const { camX, camY, time } = state;
@@ -1150,6 +1357,19 @@ export function drawWorld(ctx, view, state) {
 
   const inView = (x, y, m = 160) => x > camX - m && x < camX + view.w + m && y > camY - m && y < camY + view.h + m;
   const sc = state.scatter;
+
+  // Rowboats and lily pads in the slow water.
+  for (const [bx, by, ph] of [[2215, 1395, 0.6], [1560, 2290, 2.4]]) {
+    if (inView(bx, by, 220)) drawBoat(ctx, bx, by, time, ph);
+  }
+  const lilies = [
+    [2135, 1455, 1, true], [2325, 1490, 0.8, false], [2128, 1325, 0.7, false],
+    [2340, 1335, 0.9, true], [1420, 2330, 1, true], [1705, 2215, 0.85, false],
+    [1505, 2155, 0.75, true], [1760, 2345, 0.9, false],
+  ];
+  for (const [lx, ly, ls, bloom] of lilies) {
+    if (inView(lx, ly, 70)) drawLilyPad(ctx, lx, ly, ls, bloom, time);
+  }
 
   // Ground detail first: tufts, flowers, rocks.
   ctx.strokeStyle = 'rgba(46,94,40,0.75)'; ctx.lineWidth = 2;
@@ -1261,6 +1481,11 @@ export function drawWorld(ctx, view, state) {
   // Festival balloons float above the rooftops and treetops.
   const balloonGlow = 0.25 + Math.max(0, Math.sin((state.dayT - 0.6) * 6.283)) * 0.9;
   for (const b of BALLOONS) if (inView(b.x, b.y, 340)) drawBalloon(ctx, b, time, balloonGlow);
+
+  // Kites dip over the meadows; sky lanterns rehearse for tonight.
+  for (const k of KITES) if (inView(k.x + k.dx, k.y + k.dy, 380)) drawKite(ctx, k, time);
+  const lanternSkyGlow = Math.max(0, Math.sin((state.dayT - 0.6) * 6.283));
+  drawSkyLanterns(ctx, camX, camY, view, time, lanternSkyGlow);
 
   // Way-signs name each landmark in-world; lanterns glow harder at dusk.
   const SIGN_OFFSETS = {
