@@ -39,7 +39,7 @@ const state = {
   discovered: ['clocktower'], // landmark discovery: explore to fill the map
   questTarget: null, questTargetId: null,
   particles: [], toast: '', toastT: 0, dialogue: null, dialogueNpc: null,
-  mapOpen: false, titleT: 4.6, festivalT: 0,
+  mapOpen: false, titleT: 4.6, festivalT: 0, bellT: 0, bellCd: 0,
 };
 
 const keys = {};
@@ -164,6 +164,29 @@ function swing() {
   }
 }
 
+// The courier bell (F): a bright brass ring that waves villagers back,
+// startles deer into a bound and knocks thorn sprites back a step.
+function ringBell() {
+  if (state.bellCd > 0) return;
+  state.bellCd = 1.2; state.bellT = 1;
+  initAudio(); sfx('bell');
+  const p = state.player;
+  burst(p.x, p.y - 56, '#ffd166', 18, 150, 0.9, 3.4, -60);
+  let waved = null;
+  for (const npc of npcs) {
+    if (Math.hypot(npc.x - p.x, npc.y - p.y) < 260) {
+      npc.face = p.x >= npc.x ? 1 : -1;
+      if (!waved) waved = npc;
+    }
+  }
+  for (const s of scatter.sprites) {
+    if (!s.alive) continue;
+    const d = Math.hypot(s.x - p.x, s.y - p.y);
+    if (d > 0 && d < 210) { s.x += ((s.x - p.x) / d) * 54; s.y += ((s.y - p.y) / d) * 54; }
+  }
+  if (waved) toast(`🔔 ${waved.name.replace(/ the .*/, '')} waves back!`);
+}
+
 window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   keys[k] = true;
@@ -171,6 +194,7 @@ window.addEventListener('keydown', (e) => {
   if (k === 'e') interact();
   if (k === 'j' || k === ' ') swing();
   if (k === 'm') state.mapOpen = !state.mapOpen;
+  if (k === 'f') ringBell();
   if (k === 'escape') { state.mapOpen = false; state.dialogue = null; }
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
 });
@@ -366,6 +390,8 @@ function updateWorld(dt) {
     if (pt.life <= 0) state.particles.splice(i, 1);
   }
   if (state.toastT > 0) state.toastT -= dt;
+  if (state.bellT > 0) state.bellT = Math.max(0, state.bellT - dt * 0.8);
+  if (state.bellCd > 0) state.bellCd -= dt;
   if (state.titleT > 0) state.titleT -= dt;
   state.dayT = (state.dayT + dt / 420) % 1; // a full day in seven minutes
   refreshQuestTarget();

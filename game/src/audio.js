@@ -56,5 +56,6 @@ export function sfx(name) {
   else if (name === 'hurt') tone(240, 0.3, 'square', 0.12, -140);
   else if (name === 'mount') { tone(330, 0.16, 'triangle', 0.12); tone(494, 0.24, 'triangle', 0.12); }
   else if (name === 'splash') tone(300, 0.28, 'sine', 0.08, -180);
+  else if (name === 'bell') { tone(1568, 0.7, 'sine', 0.14); tone(2093, 0.5, 'sine', 0.08); tone(2637, 0.35, 'triangle', 0.05); }
   else if (name === 'firework') { tone(120, 0.5, 'sine', 0.16, -60); tone(1500 + Math.random() * 800, 0.4, 'triangle', 0.06, -900); }
 }

@@ -763,6 +763,18 @@ export function drawAmbientLife(ctx, view, state) {
       ctx.stroke();
     }
   }
+  // Ember-petals shake loose from the festival trees and drift down
+  // across the whole vale, tumbling as they fall.
+  for (let i = 0; i < 26; i++) {
+    const seed = i * 271.3;
+    const fall = (time * (26 + (i % 4) * 7) + seed * 3) % (view.h + 60);
+    const px = ((seed * 5.1 + time * 20) % (view.w + 80)) - 40 + Math.sin(time * 1.6 + seed) * 22;
+    const py = fall - 30;
+    ctx.save(); ctx.translate(px, py); ctx.rotate(time * (1 + (i % 3) * 0.5) + seed);
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(255,180,110,0.85)' : 'rgba(255,183,213,0.8)';
+    ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 3.6, 0, 0, 6.29); ctx.fill();
+    ctx.restore();
+  }
   // Pollen / fireflies drifting on the breeze.
   const duskGlow = Math.max(0, Math.sin((state.dayT - 0.6) * 6.283));
   for (let i = 0; i < 34; i++) {
@@ -838,6 +850,134 @@ export function drawCat(ctx, cat, time) {
   ctx.stroke();
   ctx.restore();
   if (!cat.sitting) drawNameTag(ctx, cat.x, cat.y - 58, 'Ember 🐾');
+}
+
+// Tethered festival balloons bob over the landmarks, striped envelopes
+// and pennant strings swaying, ground shadows sliding beneath them: the
+// vale is dressed for tonight from the ground to the sky.
+const BALLOONS = [
+  { x: 980, y: 1510, c1: '#e4572e', c2: '#fff3d6', phase: 0.4 },
+  { x: 2570, y: 1390, c1: '#2a9d8f', c2: '#fff3d6', phase: 2.1 },
+  { x: 2150, y: 660, c1: '#6c4ab6', c2: '#ffd9ec', phase: 4.0 },
+  { x: 2980, y: 1380, c1: '#d94f3d', c2: '#fff3d6', phase: 1.2 },
+  { x: 1520, y: 1720, c1: '#3e6fb0', c2: '#ffe9a3', phase: 5.3 },
+];
+export function drawBalloon(ctx, b, time, duskGlow) {
+  const swayX = Math.sin(time * 0.16 + b.phase) * 46;
+  const bobY = Math.sin(time * 0.45 + b.phase * 2) * 10;
+  const gx = b.x + swayX, gy = b.y;              // tether anchor on the ground
+  const ex = gx, ey = gy - 196 + bobY;           // envelope centre
+  // Sliding ground shadow + tether line down to the anchor stake.
+  ctx.fillStyle = 'rgba(30,50,40,0.16)';
+  ctx.beginPath(); ctx.ellipse(gx + 42, gy + 16, 58, 17, 0, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = 'rgba(90,70,50,0.55)'; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(ex, ey + 86);
+  ctx.quadraticCurveTo(gx + 14, gy - 70, gx, gy); ctx.stroke();
+  ctx.fillStyle = '#7a4f33'; ctx.fillRect(gx - 3, gy - 12, 6, 14);
+  // Pennant string under the basket.
+  const flagColors = ['#e4572e', '#f2c14e', '#2a9d8f', '#ff8fab'];
+  for (let i = 0; i < 5; i++) {
+    const fx = ex - 34 + i * 17, fy = ey + 92 + Math.sin(i * 1.2 + time * 2.4) * 2.5;
+    ctx.fillStyle = flagColors[(i + Math.floor(b.phase)) % 4];
+    ctx.beginPath(); ctx.moveTo(fx - 6, fy); ctx.lineTo(fx + 6, fy); ctx.lineTo(fx, fy + 13); ctx.closePath(); ctx.fill();
+  }
+  // Ropes and wicker basket with a tiny aeronaut.
+  ctx.strokeStyle = 'rgba(90,70,50,0.8)'; ctx.lineWidth = 2;
+  for (const dx of [-30, -12, 12, 30]) {
+    ctx.beginPath(); ctx.moveTo(ex + dx, ey + 44); ctx.lineTo(ex + dx * 0.55, ey + 76); ctx.stroke();
+  }
+  ctx.fillStyle = '#a9743f';
+  ctx.beginPath();
+  ctx.moveTo(ex - 21, ey + 74); ctx.lineTo(ex + 21, ey + 74);
+  ctx.lineTo(ex + 16, ey + 96); ctx.lineTo(ex - 16, ey + 96); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(122,79,51,0.9)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(ex - 19, ey + 84); ctx.lineTo(ex + 19, ey + 84); ctx.stroke();
+  ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.arc(ex, ey + 68, 8, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#e4572e'; ctx.fillRect(ex - 9, ey + 60, 18, 5);
+  // Burner glow, brighter as dusk falls.
+  if (duskGlow > 0.15) {
+    const halo = ctx.createRadialGradient(ex, ey + 62, 2, ex, ey + 62, 42);
+    halo.addColorStop(0, `rgba(255,190,90,${(0.75 * duskGlow).toFixed(3)})`);
+    halo.addColorStop(1, 'rgba(255,190,90,0)');
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(ex, ey + 62, 42, 0, 6.29); ctx.fill();
+  }
+  // Striped envelope: clipped vertical gores with a scalloped skirt.
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(ex, ey - 62);
+  ctx.bezierCurveTo(ex + 58, ey - 62, ex + 62, ey - 8, ex + 34, ey + 34);
+  ctx.lineTo(ex + 20, ey + 52); ctx.lineTo(ex - 20, ey + 52); ctx.lineTo(ex - 34, ey + 34);
+  ctx.bezierCurveTo(ex - 62, ey - 8, ex - 58, ey - 62, ex, ey - 62);
+  ctx.closePath(); ctx.clip();
+  ctx.fillStyle = b.c2; ctx.fillRect(ex - 64, ey - 64, 128, 118);
+  ctx.fillStyle = b.c1;
+  for (const [gx0, gw] of [[-62, 26], [-18, 36], [36, 26]]) {
+    ctx.beginPath(); ctx.ellipse(ex + gx0 + gw / 2, ey - 4, gw / 2, 62, 0, 0, 6.29); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.beginPath(); ctx.ellipse(ex - 24, ey - 34, 16, 26, -0.4, 0, 6.29); ctx.fill();
+  ctx.fillStyle = b.c1; ctx.fillRect(ex - 64, ey + 40, 128, 14);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(90,60,40,0.45)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(ex, ey - 6, 57, 58, 0, 0, 6.29); ctx.stroke();
+  ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.arc(ex, ey - 64, 6, 0, 6.29); ctx.fill();
+}
+
+// Deer graze the pinewood edge and the lake meadow, heads dipping,
+// ears flicking — startle them with the courier bell and they bound off.
+const DEER = [
+  { x: 2300, y: 670, phase: 0.7, antlers: true, face: -1 },
+  { x: 2530, y: 710, phase: 2.9, antlers: false, face: -1 },
+  { x: 1760, y: 1520, phase: 1.8, antlers: false, face: 1 },
+  { x: 1080, y: 2020, phase: 4.4, antlers: true, face: 1 },
+];
+export function drawDeer(ctx, d, time, startleT) {
+  const graze = Math.max(0, Math.sin(time * 0.35 + d.phase * 3)) ** 2;
+  const hop = startleT > 0 ? Math.abs(Math.sin((1 - startleT) * 9 + d.phase)) * 16 * startleT : 0;
+  const x = d.x + Math.sin(time * 0.07 + d.phase) * 26 + (startleT > 0 ? d.face * (1 - startleT) * 60 : 0);
+  const y = d.y + Math.cos(time * 0.05 + d.phase * 1.7) * 12;
+  shadow(ctx, x, y + 4, 30);
+  ctx.save(); ctx.translate(x, y - hop); ctx.scale(d.face, 1);
+  ctx.strokeStyle = '#8a5a44'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  const legSwing = startleT > 0 ? Math.sin(time * 16 + d.phase) * 10 : 0;
+  for (const [lx, ph] of [[-18, 0], [-11, 3.14], [15, 3.14], [22, 0]]) {
+    ctx.beginPath(); ctx.moveTo(lx, -22);
+    ctx.lineTo(lx + Math.sin(ph) * legSwing * 0.4, 0); ctx.stroke();
+  }
+  ctx.fillStyle = '#b07a52';
+  ctx.beginPath(); ctx.ellipse(0, -34, 32, 17, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#fdf3e0';
+  for (const [sx, sy] of [[-16, -40], [-4, -30], [8, -42], [16, -32], [-24, -32]]) {
+    ctx.beginPath(); ctx.ellipse(sx, sy, 4.5, 3, 0, 0, 6.29); ctx.fill();
+  }
+  ctx.beginPath(); ctx.ellipse(-31, -44, 7, 9, 0.5, 0, 6.29); ctx.fill(); // tail
+  // Neck + head: dips to graze, snaps up alert when startled.
+  const headY = -62 + graze * 30 - (startleT > 0 ? 8 : 0);
+  const headX = 40 + graze * 8;
+  ctx.strokeStyle = '#b07a52'; ctx.lineWidth = 13;
+  ctx.beginPath(); ctx.moveTo(24, -42); ctx.quadraticCurveTo(36, -52 + graze * 14, headX, headY); ctx.stroke();
+  ctx.fillStyle = '#b07a52';
+  ctx.beginPath(); ctx.ellipse(headX + 6, headY - 2, 13, 9, 0.35, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#fdf3e0';
+  ctx.beginPath(); ctx.ellipse(headX + 15, headY + 2, 6, 5, 0.35, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#33241c'; ctx.beginPath(); ctx.arc(headX + 19, headY, 2.6, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.arc(headX + 6, headY - 5, 2.4, 0, 6.29); ctx.fill();
+  const flick = Math.sin(time * 3 + d.phase * 5) > 0.92 ? -6 : 0;
+  ctx.fillStyle = '#b07a52';
+  ctx.beginPath(); ctx.ellipse(headX - 4, headY - 12 + flick, 5, 10, -0.6, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#ffcfd6';
+  ctx.beginPath(); ctx.ellipse(headX - 4, headY - 12 + flick, 2.4, 6, -0.6, 0, 6.29); ctx.fill();
+  if (d.antlers) {
+    ctx.strokeStyle = '#7a5c40'; ctx.lineWidth = 3.4;
+    for (const dir of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(headX + dir * 3, headY - 10);
+      ctx.quadraticCurveTo(headX + dir * 12, headY - 30, headX + dir * 8, headY - 44);
+      ctx.moveTo(headX + dir * 8, headY - 26); ctx.lineTo(headX + dir * 18, headY - 34);
+      ctx.moveTo(headX + dir * 10, headY - 36); ctx.lineTo(headX + dir * 19, headY - 42);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 
 // Festival market stalls at the village gates: striped awnings, crates of
@@ -1059,6 +1199,7 @@ export function drawWorld(ctx, view, state) {
     const dy = d.homeY + Math.sin(time * 0.3 + d.phase) * 12;
     if (inView(dx, dy)) solids.push({ y: dy, draw: () => drawDuck(ctx, dx, dy, time, d.phase) });
   }
+  for (const d of DEER) if (inView(d.x, d.y, 200)) solids.push({ y: d.y, draw: () => drawDeer(ctx, d, time, state.bellT || 0) });
   HOUSES.forEach(([x, y, style]) => { if (inView(x, y, 220)) solids.push({ y: y + 34, draw: () => drawHouse(ctx, x, y, style, time) }); });
   for (const [x, y] of [[1640, 1420], [340, 1960], [1220, 1570]]) {
     if (inView(x, y, 160)) solids.push({ y, draw: () => drawScarecrow(ctx, x, y, time) });
@@ -1116,6 +1257,10 @@ export function drawWorld(ctx, view, state) {
   });
   solids.sort((a, b) => a.y - b.y);
   for (const s of solids) s.draw();
+
+  // Festival balloons float above the rooftops and treetops.
+  const balloonGlow = 0.25 + Math.max(0, Math.sin((state.dayT - 0.6) * 6.283)) * 0.9;
+  for (const b of BALLOONS) if (inView(b.x, b.y, 340)) drawBalloon(ctx, b, time, balloonGlow);
 
   // Way-signs name each landmark in-world; lanterns glow harder at dusk.
   const SIGN_OFFSETS = {

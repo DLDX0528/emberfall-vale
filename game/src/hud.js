@@ -230,8 +230,8 @@ export function drawHud(ctx, view, state) {
   panel(ctx, 18, view.h - 58, 640, 42);
   ctx.fillStyle = INK; ctx.font = 'bold 16px Georgia, serif'; ctx.textAlign = 'left';
   ctx.fillText(p.riding
-    ? 'W A S D drive · Shift boost · E hop off · M map'
-    : 'W A S D walk · Shift run · E talk / ride trike · Click / J sword · M map', 34, view.h - 31);
+    ? 'WASD drive · Shift boost · E hop off · F bell · M map'
+    : 'WASD walk · Shift run · E talk/ride · Click/J sword · F bell · M map', 34, view.h - 31);
   // Mode badge, bottom-right.
   panel(ctx, view.w - 238, view.h - 58, 220, 42);
   ctx.fillStyle = GOLD; ctx.font = 'bold 17px Georgia, serif'; ctx.textAlign = 'center';
