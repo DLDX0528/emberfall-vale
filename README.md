@@ -15,6 +15,8 @@ every sprite is drawn in code and every sound is synthesized live.
 - **Shift** — run / boost the trike
 - **E** — talk to people, hop on or off the trike
 - **Click / J** — swing your sword at thorn sprites
+- **F** — ring the courier bell: villagers wave back, deer bound off,
+  thorn sprites get knocked back a step
 - **M** — full map of the vale with your route and every landmark
 
 ## The world
@@ -53,6 +55,11 @@ every sprite is drawn in code and every sound is synthesized live.
   maypole on the green, prayer flags and worn stone steps at the
   shrine, reed beds fringing the Ember River and fish leaping in
   silver arcs where the road crosses it.
+- Festival skies: five striped hot-air balloons bob on tethers over the
+  village, bridge, shrine, lighthouse and observatory — pennant strings
+  swaying, burner glow blooming at dusk, shadows sliding below — while
+  ember-petals drift down across the vale and deer graze the pinewood
+  edge and lake meadow, heads dipping, ears flicking.
 
 ## Layout
 
