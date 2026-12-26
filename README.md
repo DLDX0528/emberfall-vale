@@ -60,6 +60,12 @@ every sprite is drawn in code and every sound is synthesized live.
   swaying, burner glow blooming at dusk, shadows sliding below — while
   ember-petals drift down across the vale and deer graze the pinewood
   edge and lake meadow, heads dipping, ears flicking.
+- Festival eve, everywhere you look: children fly diamond kites with
+  fluttering bow tails over the bridge meadow and the shrine road, a
+  fisher's rowboat drifts below Stone Bridge (lantern at the bow, rod
+  out over lotus lily pads, a second boat on Lake Lumen), and sky
+  lanterns rise from every landmark as the light fades — a slow river
+  of ember-light rehearsing for tonight.
 
 ## Layout
 
